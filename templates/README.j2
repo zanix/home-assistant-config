@@ -11,18 +11,6 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 > [!TIP]
 > If you want to back up your own Home Assistant configuration to GitHub, follow [this guide](https://community.home-assistant.io/t/sharing-your-configuration-on-github/195144).
 
-## Software
-
-<details><summary>{{ addons | count }} Add-ons</summary>
-{% if addons | count > 0 %}
-{%- for addon in addons %}
-- {{ addon.name }}
-{%- endfor %}
-
----
-
-</details>
-
 ## Technical Details
 
 | Description    | Value |
@@ -32,6 +20,19 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 | Binary Sensors | {{ states.binary_sensor | count }} |
 | Lights         | {{ states.light | count }} |
 | Switches       | {{ states.switch | count }} |
+
+## Add-ons
+
+<details><summary>{{ addons | count }} Add-ons</summary>
+{% for addon in addons | sort(attribute='name') %}
+- {{ addon.name }}
+{%- endfor %}
+
+---
+
+</details>
+
+## Integrations and Components
 
 <details><summary>Stock Integrations</summary>
 
@@ -291,23 +292,16 @@ The Z-Wave integration allows you to control a Z-Wave network via the [Z-Wave JS
 
 </details>
 
-{%- endif -%}
-
-{%- if custom_components -%}
-  {%- set custom_integrations = hacs_components | selectattr('category', '==', 'integration') | sort(attribute='name') %}
-  {%- set plugins = hacs_components | selectattr('category', '==', 'plugin') | rejectattr('installed', '==', false) | sort(attribute='name') %}
-  {%- set themes = hacs_components | selectattr('category', '==', 'theme') | sort(attribute='name') %}
-
-<details><summary>{{ custom_integrations | count }} Custom Integrations</summary>
-{%- for integration in custom_integrations -%}
-  {%- set url = integration.documentation if integration.documentation != none -%}
-  {%- set name = integration.name | replace('HACS', 'Home Assistant Community Store (HACS)') -%}
-  {%- set description = integration.description -%}
-  {%- set authors = integration.authors -%}
-  {%- set codeowners = integration | selectattr('name', '==', integration.name) | map(attribute='codeowners') | join -%}
+{% set custom_components = marketplace_components | selectattr('category', 'equalto', 'integration') | sort(attribute='name') -%}
+<details><summary>{{ custom_components | count }} Custom Integrations</summary>
+{%- for component in custom_components -%}
+  {%- set name = component.name -%}
+  {%- set url = component.documentation if component.documentation != none -%}
+  {%- set description = component.description -%}
+  {%- set authors = component.authors -%}
   {%- set version = '' -%}
-  {%- if integration.last_version not in ['', none] -%}
-    {%- set version = ' [v' ~ integration.last_version | replace('v', '') ~ ']' -%}
+  {%- if component.version not in ['', none] -%}
+    {%- set version = ' [v' ~ component.version | replace('v', '') ~ ']' -%}
   {%- endif %}
 
 ### [{{ name | trim }}]({{ url | trim }}){{ version }}
@@ -322,13 +316,13 @@ Authors: {% for author in authors -%}[{{ author }}](https://github.com/{{ author
 
 </details>
 
+{% set plugins = marketplace_components | selectattr('category', 'equalto', 'plugin') | rejectattr('installed', 'equalto', false) | sort(attribute='name') -%}
 <details><summary>{{ plugins | count }} Dashboard Plugins</summary>
-{%- if plugins | count > 0 -%}
 {%- for plugin in plugins -%}
   {%- set name = plugin.name | trim %}
   {%- set version = '' -%}
-  {%- if plugin.installed_version not in ['', none] -%}
-    {%- set version = ' [v' ~ plugin.installed_version | replace('v', '') ~ ']' -%}
+  {%- if plugin.version not in ['', none] -%}
+    {%- set version = ' [v' ~ plugin.version | replace('v', '') ~ ']' -%}
   {%- endif %}
 
 ### [{{ name }}]({{ plugin.documentation | trim }}){{ version }}
@@ -340,15 +334,13 @@ Authors: {% for author in authors -%}[{{ author }}](https://github.com/{{ author
 
 </details>
 
-{%- endif -%}
-
+{% set themes = marketplace_components | selectattr('category', 'equalto', 'theme') | sort(attribute='name') -%}
 <details><summary>{{ themes | count }} Themes</summary>
-{%- if themes | count > 0 -%}
 {%- for theme in themes -%}
   {%- set name = theme.name | trim %}
   {%- set version = '' -%}
-  {%- if theme.installed_version not in ['', none] -%}
-    {%- set version = ' [v' ~ theme.installed_version | replace('v', '') ~ ']' -%}
+  {%- if theme.version not in ['', none] -%}
+    {%- set version = ' [v' ~ theme.version | replace('v', '') ~ ']' -%}
   {%- endif %}
 
 ### [{{ name }}]({{ theme.documentation | trim }}){{ version }}
@@ -359,9 +351,6 @@ Authors: {% for author in authors -%}[{{ author }}](https://github.com/{{ author
 ---
 
 </details>
-
-{%- endif -%}
-{%- endif %}
 
 ## Devices
 
@@ -460,15 +449,13 @@ Authors: {% for author in authors -%}[{{ author }}](https://github.com/{{ author
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 {% set automations = states
-  | selectattr('domain', '==', 'automation')
+  | selectattr('domain', 'equalto', 'automation')
   | sort(attribute='name')
 %}
 <details><summary>{{ automations | count }} Automations</summary>
-{% if automations | count > 0 -%}
-{%- for automation in automations %}
+{% for automation in automations %}
 - {{ automation.name | trim }}{{ ' 🚫' if automation.state == 'off' }}
 {%- endfor %}
-{%- endif %}
 
 ---
 

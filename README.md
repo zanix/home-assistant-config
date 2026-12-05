@@ -11,33 +11,35 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 > [!TIP]
 > If you want to back up your own Home Assistant configuration to GitHub, follow [this guide](https://community.home-assistant.io/t/sharing-your-configuration-on-github/195144).
 
-## Software
+## Technical Details
+
+| Description    | Value |
+| -------------- | -- |
+| All Entities   | 6043 |
+| Sensors        | 2020 |
+| Binary Sensors | 540 |
+| Lights         | 92 |
+| Switches       | 962 |
+
+## Add-ons
 
 <details><summary>9 Add-ons</summary>
 
-- Mosquitto broker
-- ESPHome Device Builder
 - AdGuard Home
 - Advanced SSH & Web Terminal
-- Studio Code Server
-- Zigbee2MQTT
-- Z-Wave JS UI
-- Govee to MQTT Bridge
 - DbStats
+- ESPHome Device Builder
+- Govee to MQTT Bridge
+- Mosquitto broker
+- Studio Code Server
+- Z-Wave JS UI
+- Zigbee2MQTT
 
 ---
 
 </details>
 
-## Technical Details
-
-| Description    | Value |
-| -------------- | -- |
-| All Entities   | 5668 |
-| Sensors        | 1911 |
-| Binary Sensors | 508 |
-| Lights         | 81 |
-| Switches       | 826 |
+## Integrations and Components
 
 <details><summary>Stock Integrations</summary>
 
