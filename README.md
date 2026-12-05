@@ -770,7 +770,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>158 Automations</summary>
+<details><summary>159 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -825,7 +825,7 @@ Material Design 3 Theme for Home Assistant
 - 🍽️ Oven Kitchen Timer
 - 🍽️ Oven Kitchen Timer Completed
 - 🎄 XMas Lights On/Off 🚫
-- 🎄 XMas Tree On/Off 🚫
+- 🎄 XMas Tree On/Off
 - 🏢 Joshua Office Mode
 - 🐱 Cat Feeder Empty Notification
 - 🐱 Cat Feeder Error
@@ -890,6 +890,7 @@ Material Design 3 Theme for Home Assistant
 - 📋 [Sensor Light] Basement Hallway
 - 📋 [Sensor Light] Cold Storage Room
 - 📋 [Sensor Light] Utility Room
+- 📋 [Zooz] Outside Back Light Switch
 - 📍 Itinerary Tracker Notification
 - 📦 Clear Packages Out for Delivery
 - 📦 Mail Delivered
@@ -912,7 +913,7 @@ Material Design 3 Theme for Home Assistant
 - 🔥 Fireplace: Flame Modulation on Temperature
 - 🔥 Fireplace: Safety Auto-Shutoff Timer
 - 🔥 Fireplace: Sync Thermostat Mode
-- 🕗 Main Bedroom Ceiling Fan Default LED Status
+- 🕗 Main Bedroom Ceiling Fan Default LED Status 🚫
 - 🖥️ [Ardena] Power on Activity
 - 🖥️ [Erebus] Microphone/Camera Active
 - 🖥️ [Quest] Charge Complete
