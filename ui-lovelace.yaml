@@ -4199,84 +4199,114 @@ views:
             icon: mdi:chart-line
             heading: Thermostat
             heading_style: subtitle
-          - type: custom:apexcharts-card
-            apex_config:
-              chart:
-                foreColor: '#7B7B7B'
-                toolbar:
-                  show: false
-              grid:
-                borderColor: '#7B7B7B'
-              xaxis:
-                tooltip:
-                  enabled: false
-            header:
-              show: true
-              show_states: true
-              colorize_states: true
-            all_series_config:
-              extend_to: now
-              stroke_width: 2
-              type: line
-              group_by:
-                func: avg
-                duration: 5min
-            span:
-              end: minute
-            graph_span: 1d
-            yaxis:
-              - id: temp
-                decimals: 0
-                min: ~65
-                max: ~80
-                apex_config:
-                  tickAmount: 4
-                  title:
-                    text: °F
-                    rotate: 0
-              - id: perc
-                opposite: true
-                decimals: 0
-                min: ~10
-                max: ~50
-                apex_config:
-                  tickAmount: 4
-                  forceNiceScale: true
-                  title:
-                    text: '%'
-                    rotate: 0
-            series:
-              - entity: sensor.ecobee_current_temperature
-                name: Indoor Temp
-                yaxis_id: temp
-                color: rgb(158,158,158)
-              - entity: climate.ecobee
-                attribute: target_temp_high
-                name: Cool Setpoint
-                yaxis_id: temp
-                unit: °F
-                color: rgb(33,150,243)
-                stroke_width: 1
-              - entity: climate.ecobee
-                attribute: target_temp_low
-                name: Heat Setpoint
-                yaxis_id: temp
-                unit: °F
-                color: rgb(255,152,0)
-                stroke_width: 1
-              - entity: climate.ecobee
-                attribute: temperature
-                name: Setpoint
-                yaxis_id: temp
-                unit: °F
-                color: rgb(33,150,243)
-                stroke_width: 1
-                type: area
-                opacity: 0.2
-              - entity: sensor.ecobee_current_humidity
-                name: Indoor Humidity
-                yaxis_id: perc
-                color: rgb(0,150,136)
+          - type: vertical-stack
+            cards:
+              - type: custom:badge-horizontal-container-card
+                badges_align: center
+                badges_wrap: wrap
+                badges:
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.ecobee_current_temperature
+                    icon: mdi:thermometer
+                    color: '#9e9e9e'
+                    label: Indoor Temp
+                    content: '{{ states(entity) | round(0) }}°F'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: climate.ecobee
+                    icon: mdi:snowflake
+                    color: '#2196f3'
+                    label: Cool Setpoint
+                    content: '{{ state_attr(entity, ''target_temp_high'') | round(0)
+                      }}°F'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: climate.ecobee
+                    icon: mdi:fire
+                    color: '#ff9800'
+                    label: Heat Setpoint
+                    content: '{{ state_attr(entity, ''target_temp_low'') | round(0)
+                      }}°F'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: climate.ecobee
+                    icon: mdi:thermostat
+                    color: '#2196f3'
+                    label: Setpoint
+                    content: '{{ state_attr(entity, ''temperature'') | round(0) }}°F'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.ecobee_current_humidity
+                    icon: mdi:water-percent
+                    color: '#009688'
+                    label: Indoor Humidity
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+              - type: custom:plotly-graph
+                hours_to_show: 24
+                defaults:
+                  entity:
+                    extend_to_present: true
+                    line:
+                      width: 2
+                    filters:
+                      - resample: 5m
+                layout:
+                  yaxis:
+                    tickformat: .0f
+                    nticks: 4
+                    autorangeoptions:
+                      include:
+                        - 65
+                        - 80
+                  yaxis2:
+                    overlaying: y
+                    side: right
+                    showgrid: false
+                    autorangeoptions:
+                      include:
+                        - 10
+                        - 50
+                entities:
+                  - entity: sensor.ecobee_current_temperature
+                    name: Indoor Temp
+                    yaxis: y
+                    line:
+                      color: rgb(158,158,158)
+                  - entity: climate.ecobee
+                    attribute: target_temp_high
+                    unit_of_measurement: °F
+                    name: Cool Setpoint
+                    yaxis: y
+                    line:
+                      color: rgb(33,150,243)
+                      width: 1
+                  - entity: climate.ecobee
+                    attribute: target_temp_low
+                    unit_of_measurement: °F
+                    name: Heat Setpoint
+                    yaxis: y
+                    line:
+                      color: rgb(255,152,0)
+                      width: 1
+                  - entity: climate.ecobee
+                    attribute: temperature
+                    unit_of_measurement: °F
+                    name: Setpoint
+                    yaxis: y
+                    line:
+                      color: rgb(33,150,243)
+                      width: 1
+                  - entity: sensor.ecobee_current_humidity
+                    name: Indoor Humidity
+                    yaxis: y2
+                    line:
+                      color: rgb(0,150,136)
       - type: grid
         cards:
           - type: heading
@@ -4384,178 +4414,334 @@ views:
               - title: History
                 icon: mdi:history
                 card:
-                  type: custom:apexcharts-card
-                  apex_config:
-                    chart:
-                      foreColor: '#7B7B7B'
-                      toolbar:
-                        show: false
-                    grid:
-                      borderColor: '#7B7B7B'
-                    xaxis:
-                      tooltip:
-                        enabled: false
-                  header:
-                    show: true
-                    show_states: true
-                    colorize_states: true
-                  all_series_config:
-                    extend_to: now
-                    stroke_width: 1
-                    type: line
-                    group_by:
-                      func: avg
-                      duration: 5min
-                  span:
-                    end: minute
-                  graph_span: 1d
-                  yaxis:
-                    - decimals: 0
-                      min: ~65
-                      apex_config:
-                        tickAmount: 4
-                        title:
-                          text: °F
-                          rotate: 0
-                  series:
-                    - entity: sensor.ecobee_current_temperature
-                      name: Home
-                      color: rgb(255,152,0)
-                    - entity: sensor.kitchen_temperature
-                      name: Kitchen
-                      color: rgb(205,220,57)
-                    - entity: sensor.main_bedroom_temperature
-                      name: Main
-                      color: rgb(103,58,183)
-                    - entity: sensor.main_bathroom_sensor_temperature
-                      name: Main Bath
-                      color: rgb(103,58,183)
-                    - entity: sensor.emma_bedroom_temperature
-                      name: Emma
-                      color: rgb(156,39,176)
-                    - entity: sensor.amy_office_temperature
-                      name: Amy's Office
-                      color: rgb(0,188,212)
-                    - entity: sensor.bathroom_fan_hdc1080_temperature
-                      name: Bathroom
-                      color: rgb(0,188,212)
-                    - entity: sensor.ethan_bedroom_temperature
-                      name: Ethan
-                      color: rgb(76,175,80)
-                    - entity: sensor.family_room_temperature
-                      name: Family Room
-                      color: rgb(255,235,59)
-                    - entity: sensor.joshua_office_temperature
-                      name: Josh's Office
-                      color: rgb(33,150,243)
-                    - entity: sensor.basement_bath_fan_hdc1080_temperature
-                      name: Basement Bath
-                      color: rgb(0,188,212)
-                    - entity: sensor.theater_room_temperature
-                      name: Theater Room
-                      color: rgb(255, 193, 7)
+                  type: vertical-stack
+                  cards:
+                    - type: custom:badge-horizontal-container-card
+                      badges_align: center
+                      badges_wrap: wrap
+                      badges:
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ecobee_current_temperature
+                          icon: mdi:thermometer
+                          color: '#ff9800'
+                          label: Home
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.kitchen_temperature
+                          icon: mdi:thermometer
+                          color: '#cddc39'
+                          label: Kitchen
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.main_bedroom_temperature
+                          icon: mdi:thermometer
+                          color: '#673ab7'
+                          label: Main
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.main_bathroom_sensor_temperature
+                          icon: mdi:thermometer
+                          color: '#673ab7'
+                          label: Main Bath
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.emma_bedroom_temperature
+                          icon: mdi:thermometer
+                          color: '#9c27b0'
+                          label: Emma
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.amy_office_temperature
+                          icon: mdi:thermometer
+                          color: '#00bcd4'
+                          label: Amy's Office
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.bathroom_fan_hdc1080_temperature
+                          icon: mdi:thermometer
+                          color: '#00bcd4'
+                          label: Bathroom
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ethan_bedroom_temperature
+                          icon: mdi:thermometer
+                          color: '#4caf50'
+                          label: Ethan
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.family_room_temperature
+                          icon: mdi:thermometer
+                          color: '#ffeb3b'
+                          label: Family Room
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.joshua_office_temperature
+                          icon: mdi:thermometer
+                          color: '#2196f3'
+                          label: Josh's Office
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.basement_bath_fan_hdc1080_temperature
+                          icon: mdi:thermometer
+                          color: '#00bcd4'
+                          label: Basement Bath
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.theater_room_temperature
+                          icon: mdi:thermometer
+                          color: '#ffc107'
+                          label: Theater Room
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                    - type: custom:plotly-graph
+                      hours_to_show: 24
+                      defaults:
+                        entity:
+                          extend_to_present: true
+                          line:
+                            width: 1
+                          filters:
+                            - resample: 5m
+                      layout:
+                        showlegend: true
+                        legend:
+                          orientation: h
+                          'true': -0.2
+                        margin:
+                          t: 15
+                        yaxis:
+                          tickformat: .0f
+                          nticks: 4
+                          autorangeoptions:
+                            include:
+                              - 65
+                      entities:
+                        - entity: sensor.ecobee_current_temperature
+                          name: Home
+                          line:
+                            color: rgb(255,152,0)
+                        - entity: sensor.kitchen_temperature
+                          name: Kitchen
+                          line:
+                            color: rgb(205,220,57)
+                        - entity: sensor.main_bedroom_temperature
+                          name: Main
+                          line:
+                            color: rgb(103,58,183)
+                        - entity: sensor.main_bathroom_sensor_temperature
+                          name: Main Bath
+                          line:
+                            color: rgb(103,58,183)
+                        - entity: sensor.emma_bedroom_temperature
+                          name: Emma
+                          line:
+                            color: rgb(156,39,176)
+                        - entity: sensor.amy_office_temperature
+                          name: Amy's Office
+                          line:
+                            color: rgb(0,188,212)
+                        - entity: sensor.bathroom_fan_hdc1080_temperature
+                          name: Bathroom
+                          line:
+                            color: rgb(0,188,212)
+                        - entity: sensor.ethan_bedroom_temperature
+                          name: Ethan
+                          line:
+                            color: rgb(76,175,80)
+                        - entity: sensor.family_room_temperature
+                          name: Family Room
+                          line:
+                            color: rgb(255,235,59)
+                        - entity: sensor.joshua_office_temperature
+                          name: Josh's Office
+                          line:
+                            color: rgb(33,150,243)
+                        - entity: sensor.basement_bath_fan_hdc1080_temperature
+                          name: Basement Bath
+                          line:
+                            color: rgb(0,188,212)
+                        - entity: sensor.theater_room_temperature
+                          name: Theater Room
+                          line:
+                            color: rgb(255, 193, 7)
               - title: Other
                 icon: mdi:pool-thermometer
                 card:
-                  type: custom:apexcharts-card
-                  apex_config:
-                    chart:
-                      foreColor: '#7B7B7B'
-                      toolbar:
-                        show: false
-                    grid:
-                      borderColor: '#7B7B7B'
-                    xaxis:
-                      tooltip:
-                        enabled: false
-                  header:
-                    show: true
-                    show_states: true
-                    colorize_states: true
-                  all_series_config:
-                    extend_to: now
-                    stroke_width: 1
-                    type: line
-                    group_by:
-                      func: avg
-                      duration: 5min
-                  span:
-                    end: minute
-                  graph_span: 1d
-                  yaxis:
-                    - decimals: 0
-                      apex_config:
-                        tickAmount: 4
-                        title:
-                          text: °F
-                          rotate: 0
-                  series:
-                    - entity: sensor.cold_storage_temperature
-                      name: Cold Storage
-                      color: rgb(156,39,176)
-                    - entity: sensor.garage_multisensor_air_temperature
-                      name: Garage
-                      color: rgb(121,85,72)
+                  type: vertical-stack
+                  cards:
+                    - type: custom:badge-horizontal-container-card
+                      badges_align: center
+                      badges_wrap: wrap
+                      badges:
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.cold_storage_temperature
+                          icon: mdi:thermometer
+                          color: '#9c27b0'
+                          label: Cold Storage
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.garage_multisensor_air_temperature
+                          icon: mdi:thermometer
+                          color: '#795548'
+                          label: Garage
+                          content: '{{ states(entity) | round(0) }}°F'
+                          tap_action:
+                            action: more-info
+                    - type: custom:plotly-graph
+                      hours_to_show: 24
+                      defaults:
+                        entity:
+                          extend_to_present: true
+                          line:
+                            width: 1
+                          filters:
+                            - resample: 5m
+                      layout:
+                        showlegend: true
+                        legend:
+                          orientation: h
+                          'true': -0.2
+                        margin:
+                          t: 15
+                        yaxis:
+                          tickformat: .0f
+                          nticks: 4
+                      entities:
+                        - entity: sensor.cold_storage_temperature
+                          name: Cold Storage
+                          line:
+                            color: rgb(156,39,176)
+                        - entity: sensor.garage_multisensor_air_temperature
+                          name: Garage
+                          line:
+                            color: rgb(121,85,72)
       - type: grid
         cards:
           - type: heading
             icon: mdi:water-percent
             heading: Humidity
             heading_style: subtitle
-          - type: custom:apexcharts-card
-            apex_config:
-              chart:
-                foreColor: '#7B7B7B'
-                toolbar:
-                  show: false
-              grid:
-                borderColor: '#7B7B7B'
-              xaxis:
-                tooltip:
-                  enabled: false
-            header:
-              show: true
-              show_states: true
-              colorize_states: true
-            all_series_config:
-              extend_to: now
-              stroke_width: 2
-              type: line
-              group_by:
-                func: avg
-                duration: 5min
-            span:
-              end: minute
-            graph_span: 1d
-            yaxis:
-              - decimals: 0
-                min: ~10
-                max: ~50
-                apex_config:
-                  tickAmount: 4
-                  forceNiceScale: true
-                  title:
-                    text: '%'
-                    rotate: 0
-            series:
-              - entity: sensor.ecowitt_humidity
-                name: Outside
-                color: rgb(0,188,212)
-              - entity: sensor.cold_storage_humidity
-                name: Cold Storage
-                color: rgb(156,39,176)
-              - entity: sensor.main_bathroom_sensor_humidity
-                name: Main Bath
-                color: rgb(103,58,183)
-              - entity: sensor.bathroom_fan_hdc1080_humidity
-                name: Bathroom
-                color: rgb(33,150,243)
-              - entity: sensor.basement_bath_fan_hdc1080_humidity
-                name: Basement Bath
-                color: rgb(255,152,0)
-              - entity: sensor.garage_multisensor_humidity
-                name: Garage
-                color: rgb(121,85,72)
+          - type: vertical-stack
+            cards:
+              - type: custom:badge-horizontal-container-card
+                badges_align: center
+                badges_wrap: wrap
+                badges:
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.ecowitt_humidity
+                    icon: mdi:water-percent
+                    color: '#00bcd4'
+                    label: Outside
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.cold_storage_humidity
+                    icon: mdi:water-percent
+                    color: '#9c27b0'
+                    label: Cold Storage
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.main_bathroom_sensor_humidity
+                    icon: mdi:water-percent
+                    color: '#673ab7'
+                    label: Main Bath
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.bathroom_fan_hdc1080_humidity
+                    icon: mdi:water-percent
+                    color: '#2196f3'
+                    label: Bathroom
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.basement_bath_fan_hdc1080_humidity
+                    icon: mdi:water-percent
+                    color: '#ff9800'
+                    label: Basement Bath
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+                  - type: custom:mushroom-template-badge
+                    entity: sensor.garage_multisensor_humidity
+                    icon: mdi:water-percent
+                    color: '#795548'
+                    label: Garage
+                    content: '{{ states(entity) | round(0) }}%'
+                    tap_action:
+                      action: more-info
+              - type: custom:plotly-graph
+                hours_to_show: 24
+                defaults:
+                  entity:
+                    extend_to_present: true
+                    line:
+                      width: 2
+                    filters:
+                      - resample: 5m
+                layout:
+                  yaxis:
+                    tickformat: .0f
+                    nticks: 4
+                    autorangeoptions:
+                      include:
+                        - 65
+                        - 80
+                entities:
+                  - entity: sensor.ecowitt_humidity
+                    name: Outside
+                    line:
+                      color: rgb(0,188,212)
+                  - entity: sensor.cold_storage_humidity
+                    name: Cold Storage
+                    line:
+                      color: rgb(156,39,176)
+                  - entity: sensor.main_bathroom_sensor_humidity
+                    name: Main Bath
+                    line:
+                      color: rgb(103,58,183)
+                  - entity: sensor.bathroom_fan_hdc1080_humidity
+                    name: Bathroom
+                    line:
+                      color: rgb(33,150,243)
+                  - entity: sensor.basement_bath_fan_hdc1080_humidity
+                    name: Basement Bath
+                    line:
+                      color: rgb(255,152,0)
+                  - entity: sensor.garage_multisensor_humidity
+                    name: Garage
+                    line:
+                      color: rgb(121,85,72)
     badges:
       - type: custom:mushroom-template-badge
         entity: sensor.ecobee_mode
@@ -14404,63 +14590,73 @@ views:
                   icon: mdi:thermometer-lines
                   heading: Temperature
                   heading_style: title
-                - type: custom:apexcharts-card
-                  card_mod:
-                    style: "ha-card {\n  padding: 0px;\n  border: none;\n  box-shadow:\
-                      \ none;\n  margin-bottom: -15px;\n}\n.apexcharts-tooltip-series-group\
-                      \ {\n  padding-top: 0px !important;\n  padding-bottom: 0px !important;\n\
-                      \  margin-top: 0px !important;\n  margin-bottom: 0px !important;\n\
-                      \  display: none;\n  text-align: left;\n  justify-content: left;\n\
-                      \  align-items: center;\n}\n"
-                  apex_config:
-                    chart:
-                      foreColor: '#7B7B7B'
-                      toolbar:
-                        show: false
-                    grid:
-                      borderColor: '#7B7B7B'
-                    xaxis:
-                      tooltip:
-                        enabled: false
-                  header:
-                    show: true
-                    show_states: true
-                    colorize_states: true
-                  experimental:
-                    brush: true
-                  all_series_config:
-                    extend_to: now
-                    float_precision: 2
-                    curve: stepline
-                  brush:
-                    selection_span: 1h
-                    apex_config:
-                      chart:
-                        foreColor: '#7B7B7B'
-                        toolbar:
-                          show: false
-                      grid:
-                        borderColor: '#7B7B7B'
-                      xaxis:
-                        tooltip:
-                          enabled: false
-                  series:
-                    - entity: sensor.meater_probe_internal
-                      name: Internal
-                      stroke_width: 4
-                      color: rgb(33,150,243)
-                      show:
-                        in_brush: true
-                    - entity: sensor.meater_probe_ambient
-                      name: Ambient
-                      stroke_width: 4
-                      color: rgb(139,195,74)
-                    - entity: sensor.meater_probe_cook_target_temp
-                      name: Target
-                      type: area
-                      opacity: 0.2
-                      stroke_width: 1
-                      color: rgb(233,30,99)
+                - type: vertical-stack
+                  cards:
+                    - type: custom:badge-horizontal-container-card
+                      badges_align: center
+                      badges_wrap: wrap
+                      badges:
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.meater_probe_internal
+                          icon: mdi:thermometer
+                          color: '#2196f3'
+                          label: Internal
+                          content: '{{ states(entity) | round(2) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.meater_probe_ambient
+                          icon: mdi:fire
+                          color: '#8bc34a'
+                          label: Ambient
+                          content: '{{ states(entity) | round(2) }}°F'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.meater_probe_cook_target_temp
+                          icon: mdi:target
+                          color: '#e91e63'
+                          label: Target
+                          content: '{{ states(entity) | round(2) }}°F'
+                          tap_action:
+                            action: more-info
+                    - type: custom:plotly-graph
+                      hours_to_show: 2
+                      defaults:
+                        entity:
+                          extend_to_present: true
+                          line:
+                            shape: hv
+                            width: 4
+                      layout:
+                        showlegend: true
+                        legend:
+                          orientation: h
+                          'true': -0.2
+                        margin:
+                          t: 15
+                          xaxis:
+                            rangeslider:
+                              visible: true
+                        yaxis:
+                          tickformat: .1f
+                          nticks: 4
+                      entities:
+                        - entity: sensor.meater_probe_internal
+                          name: Internal
+                          line:
+                            color: rgb(33,150,243)
+                        - entity: sensor.meater_probe_ambient
+                          name: Ambient
+                          line:
+                            color: rgb(139,195,74)
+                        - entity: sensor.meater_probe_cook_target_temp
+                          name: Target
+                          fill: tozeroy
+                          fillcolor: rgba(233,30,99,0.2)
+                          line:
+                            color: rgb(233,30,99)
+                            width: 1
           - type: custom:popup-card
             title: iBBQ Grill
             icon: mdi:grill
@@ -14590,74 +14786,101 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_6
+                                    icon: mdi:grill
+                                    color: '#ffc107'
+                                    label: Grill
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_grill_high_temp
+                                    icon: mdi:thermometer-chevron-up
+                                    color: '#e91e63'
+                                    label: High
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_grill_low_temp
+                                    icon: mdi:thermometer-chevron-down
+                                    color: '#3f51b5'
+                                    label: Low
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_grill_target_temp
+                                    icon: mdi:target
+                                    color: '#ff9800'
+                                    label: Grill Target
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: ~300
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    autorangeoptions:
+                                      include:
+                                        - 100
+                                        - 300
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_6
                                     name: Grill
-                                    color: var(--amber-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(255,193,7)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_grill_high_temp
                                     name: High
-                                    stroke_width: 1
-                                    color: var(--pink-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(233,30,99)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                          > 32 ? y : null'
                                   - entity: input_number.ibbq_grill_low_temp
                                     name: Low
-                                    stroke_width: 1
-                                    color: var(--indigo-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(63,81,181)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                          > 32 ? y : null'
                                   - entity: input_number.ibbq_grill_target_temp
                                     name: Grill Target
-                                    stroke_width: 1
-                                    color: var(--orange-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(255,152,0)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_grill_target_alert
@@ -14764,62 +14987,73 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_1
+                                    icon: mdi:thermometer
+                                    color: '#cddc39'
+                                    label: Probe 1
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_probe_1_target_temp
+                                    icon: mdi:target
+                                    color: '#4caf50'
+                                    label: Target 1
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: 250
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    range:
+                                      - 100
+                                      - 250
+                                    autorangeoptions:
+                                      minallowed: 100
+                                      maxallowed: 250
+                                      include:
+                                        - 100
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_1
                                     name: Probe 1
-                                    color: var(--lime-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(205,220,57)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_probe_1_target_temp
                                     name: Target 1
-                                    stroke_width: 1
-                                    color: var(--green-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_1''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(76,175,80)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_1''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_probe_1_target_alert
@@ -14927,62 +15161,73 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_2
+                                    icon: mdi:thermometer
+                                    color: '#9c27b0'
+                                    label: Probe 2
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_probe_2_target_temp
+                                    icon: mdi:target
+                                    color: '#673ab7'
+                                    label: Target 2
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: 250
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    range:
+                                      - 100
+                                      - 250
+                                    autorangeoptions:
+                                      minallowed: 100
+                                      maxallowed: 250
+                                      include:
+                                        - 100
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_2
                                     name: Probe 2
-                                    color: var(--purple-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(156,39,176)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_probe_2_target_temp
                                     name: Target 2
-                                    stroke_width: 1
-                                    color: var(--deep-purple-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_2''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(103,58,183)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_2''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_probe_2_target_alert
@@ -15090,62 +15335,73 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_3
+                                    icon: mdi:thermometer
+                                    color: '#00bcd4'
+                                    label: Probe 3
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_probe_3_target_temp
+                                    icon: mdi:target
+                                    color: '#2196f3'
+                                    label: Target 3
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: 250
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    range:
+                                      - 100
+                                      - 250
+                                    autorangeoptions:
+                                      minallowed: 100
+                                      maxallowed: 250
+                                      include:
+                                        - 100
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_3
                                     name: Probe 3
-                                    color: var(--cyan-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(0,188,212)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_probe_3_target_temp
                                     name: Target 3
-                                    stroke_width: 1
-                                    color: var(--blue-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_3''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(33,150,243)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_3''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_probe_3_target_alert
@@ -15253,62 +15509,73 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_4
+                                    icon: mdi:thermometer
+                                    color: '#795548'
+                                    label: Probe 4
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_probe_4_target_temp
+                                    icon: mdi:target
+                                    color: '#ff5722'
+                                    label: Target 4
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: 250
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    range:
+                                      - 100
+                                      - 250
+                                    autorangeoptions:
+                                      minallowed: 100
+                                      maxallowed: 250
+                                      include:
+                                        - 100
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_4
                                     name: Probe 4
-                                    color: var(--brown-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(121,85,72)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_probe_4_target_temp
                                     name: Target 4
-                                    stroke_width: 1
-                                    color: var(--deep-orange-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_4''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(255,87,34)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_4''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_probe_4_target_alert
@@ -15416,62 +15683,73 @@ views:
                                   - type: numeric-input
                                     style: slider
                                 features_position: inline
-                              - type: custom:apexcharts-card
-                                card_mod:
-                                  style: "ha-card {\n  padding: 0px;\n  border: none;\n\
-                                    \  box-shadow: none;\n  margin-bottom: -15px;\n\
-                                    }\n"
-                                apex_config:
-                                  chart:
-                                    height: 350px
-                                    foreColor: '#7B7B7B'
-                                    toolbar:
-                                      show: false
-                                  grid:
-                                    borderColor: '#7B7B7B'
+                              - type: custom:badge-horizontal-container-card
+                                badges_align: center
+                                badges_wrap: wrap
+                                badges:
+                                  - type: custom:mushroom-template-badge
+                                    entity: sensor.ibbq_temperature_probe_5
+                                    icon: mdi:thermometer
+                                    color: '#bdbdbd'
+                                    label: Probe 5
+                                    content: '{% set v = states(entity) | float(0)
+                                      %} {{ ''N/A'' if not (v > 32) else (v | round(1))
+                                      ~ ''°F'' }}'
+                                    tap_action:
+                                      action: more-info
+                                  - type: custom:mushroom-template-badge
+                                    entity: input_number.ibbq_probe_5_target_temp
+                                    icon: mdi:target
+                                    color: '#616161'
+                                    label: Target 5
+                                    content: '{{ states(entity) | round(0) }}°F'
+                                    tap_action:
+                                      action: more-info
+                              - type: custom:plotly-graph
+                                hours_to_show: 2
+                                defaults:
+                                  entity:
+                                    extend_to_present: true
+                                    line:
+                                      shape: hv
+                                      width: 3
+                                layout:
+                                  height: 350
+                                  showlegend: true
+                                  legend:
+                                    orientation: h
+                                    'true': -0.45
+                                  margin:
+                                    t: 15
                                   xaxis:
-                                    tooltip:
-                                      enabled: false
-                                header:
-                                  show: true
-                                  show_states: false
-                                  colorize_states: true
-                                experimental:
-                                  brush: true
-                                  hidden_by_default: true
-                                all_series_config:
-                                  extend_to: now
-                                  float_precision: 2
-                                  stroke_width: 3
-                                  curve: stepline
-                                brush:
-                                  selection_span: 1h
-                                  apex_config:
-                                    chart:
-                                      foreColor: '#7B7B7B'
-                                      toolbar:
-                                        show: false
-                                    grid:
-                                      borderColor: '#7B7B7B'
-                                    xaxis:
-                                      tooltip:
-                                        enabled: false
-                                yaxis:
-                                  - min: ~100
-                                    max: 250
-                                series:
+                                    rangeslider:
+                                      visible: true
+                                  yaxis:
+                                    tickformat: .0f
+                                    nticks: 4
+                                    range:
+                                      - 100
+                                      - 250
+                                    autorangeoptions:
+                                      minallowed: 100
+                                      maxallowed: 250
+                                      include:
+                                        - 100
+                                entities:
                                   - entity: sensor.ibbq_temperature_probe_5
                                     name: Probe 5
-                                    color: var(--light-grey-color)
-                                    transform: 'return x <= 32 ? null : x;'
-                                    show:
-                                      in_brush: true
+                                    line:
+                                      color: rgb(189,189,189)
+                                    filters:
+                                      - map_y: 'y > 32 ? y : null'
                                   - entity: input_number.ibbq_probe_5_target_temp
                                     name: Target 5
-                                    stroke_width: 1
-                                    color: var(--dark-grey-color)
-                                    transform: 'return hass.states[''sensor.ibbq_temperature_probe_5''].state
-                                      <= 32 ? null : x;'
+                                    line:
+                                      color: rgb(97,97,97)
+                                      width: 1
+                                    filters:
+                                      - map_y: 'hass.states[''sensor.ibbq_temperature_probe_5''].state
+                                          > 32 ? y : null'
                   sub_button:
                     main:
                       - entity: binary_sensor.ibbq_probe_5_target_alert
@@ -15554,133 +15832,194 @@ views:
                   icon: mdi:chart-histogram
                   heading: History
                   heading_style: title
-                - type: custom:apexcharts-card
-                  card_mod:
-                    style: "ha-card {\n  padding: 0px;\n  border: none;\n  box-shadow:\
-                      \ none;\n  margin-bottom: -15px;\n}\n"
-                  apex_config:
-                    chart:
-                      height: 550px
-                      foreColor: '#7B7B7B'
-                      toolbar:
-                        show: false
-                    grid:
-                      borderColor: '#7B7B7B'
-                    xaxis:
-                      tooltip:
-                        enabled: false
-                  header:
-                    show: true
-                    show_states: false
-                    colorize_states: true
-                  experimental:
-                    brush: true
-                    hidden_by_default: true
-                  all_series_config:
-                    extend_to: now
-                    float_precision: 2
-                    stroke_width: 3
-                    curve: stepline
-                  brush:
-                    selection_span: 1h
-                    apex_config:
-                      chart:
-                        foreColor: '#7B7B7B'
-                        toolbar:
-                          show: false
-                      grid:
-                        borderColor: '#7B7B7B'
-                      xaxis:
-                        tooltip:
-                          enabled: false
-                  yaxis:
-                    - min: ~100
-                      max: ~300
-                  series:
-                    - entity: sensor.ibbq_temperature_probe_6
-                      name: Grill
-                      color: var(--amber-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: sensor.ibbq_temperature_probe_1
-                      name: Probe 1
-                      color: var(--lime-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: sensor.ibbq_temperature_probe_2
-                      name: Probe 2
-                      color: var(--purple-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: sensor.ibbq_temperature_probe_3
-                      name: Probe 3
-                      color: var(--cyan-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: sensor.ibbq_temperature_probe_4
-                      name: Probe 4
-                      color: var(--brown-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: sensor.ibbq_temperature_probe_5
-                      name: Probe 5
-                      color: var(--light-grey-color)
-                      transform: 'return x <= 32 ? null : x;'
-                      show:
-                        in_brush: true
-                    - entity: input_number.ibbq_grill_high_temp
-                      name: High
-                      stroke_width: 1
-                      color: var(--pink-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_grill_low_temp
-                      name: Low
-                      stroke_width: 1
-                      color: var(--indigo-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_grill_target_temp
-                      name: Grill Target
-                      stroke_width: 1
-                      color: var(--orange-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_6''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_probe_1_target_temp
-                      name: Target 1
-                      stroke_width: 1
-                      color: var(--green-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_1''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_probe_2_target_temp
-                      name: Target 2
-                      stroke_width: 1
-                      color: var(--deep-purple-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_2''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_probe_3_target_temp
-                      name: Target 3
-                      stroke_width: 1
-                      color: var(--blue-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_3''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_probe_4_target_temp
-                      name: Target 4
-                      stroke_width: 1
-                      color: var(--deep-orange-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_4''].state
-                        <= 32 ? null : x;'
-                    - entity: input_number.ibbq_probe_5_target_temp
-                      name: Target 5
-                      stroke_width: 1
-                      color: var(--dark-grey-color)
-                      transform: 'return hass.states[''sensor.ibbq_temperature_probe_5''].state
-                        <= 32 ? null : x;'
+                - type: vertical-stack
+                  cards:
+                    - type: custom:badge-horizontal-container-card
+                      badges_align: center
+                      badges_wrap: wrap
+                      badges:
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_6
+                          icon: mdi:grill
+                          color: '#ffc107'
+                          label: Grill
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_1
+                          icon: mdi:thermometer
+                          color: '#cddc39'
+                          label: Probe 1
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_2
+                          icon: mdi:thermometer
+                          color: '#9c27b0'
+                          label: Probe 2
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_3
+                          icon: mdi:thermometer
+                          color: '#00bcd4'
+                          label: Probe 3
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_4
+                          icon: mdi:thermometer
+                          color: '#795548'
+                          label: Probe 4
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                        - type: custom:mushroom-template-badge
+                          entity: sensor.ibbq_temperature_probe_5
+                          icon: mdi:thermometer
+                          color: '#bdbdbd'
+                          label: Probe 5
+                          content: '{% set v = states(entity) | float(0) %} {{ ''N/A''
+                            if not (v > 32) else (v | round(1)) ~ ''°F'' }}'
+                          tap_action:
+                            action: more-info
+                    - type: custom:plotly-graph
+                      hours_to_show: 2
+                      defaults:
+                        entity:
+                          extend_to_present: true
+                          visible: legendonly
+                          line:
+                            shape: hv
+                            width: 3
+                      layout:
+                        height: 550
+                        showlegend: true
+                        legend:
+                          orientation: h
+                          'true': -0.35
+                        margin:
+                          t: 15
+                        xaxis:
+                          rangeslider:
+                            visible: true
+                        yaxis:
+                          tickformat: .0f
+                          nticks: 4
+                          autorangeoptions:
+                            include:
+                              - 100
+                              - 300
+                      entities:
+                        - entity: sensor.ibbq_temperature_probe_6
+                          name: Grill
+                          line:
+                            color: rgb(255,193,7)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: sensor.ibbq_temperature_probe_1
+                          name: Probe 1
+                          line:
+                            color: rgb(205,220,57)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: sensor.ibbq_temperature_probe_2
+                          name: Probe 2
+                          line:
+                            color: rgb(156,39,176)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: sensor.ibbq_temperature_probe_3
+                          name: Probe 3
+                          line:
+                            color: rgb(0,188,212)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: sensor.ibbq_temperature_probe_4
+                          name: Probe 4
+                          line:
+                            color: rgb(121,85,72)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: sensor.ibbq_temperature_probe_5
+                          name: Probe 5
+                          line:
+                            color: rgb(189,189,189)
+                          filters:
+                            - map_y: 'y > 32 ? y : null'
+                        - entity: input_number.ibbq_grill_high_temp
+                          name: High
+                          line:
+                            color: rgb(233,30,99)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_grill_low_temp
+                          name: Low
+                          line:
+                            color: rgb(63,81,181)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_grill_target_temp
+                          name: Grill Target
+                          line:
+                            color: rgb(255,152,0)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_6''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_probe_1_target_temp
+                          name: Target 1
+                          line:
+                            color: rgb(76,175,80)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_1''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_probe_2_target_temp
+                          name: Target 2
+                          line:
+                            color: rgb(103,58,183)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_2''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_probe_3_target_temp
+                          name: Target 3
+                          line:
+                            color: rgb(33,150,243)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_3''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_probe_4_target_temp
+                          name: Target 4
+                          line:
+                            color: rgb(255,87,34)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_4''].state
+                                > 32 ? y : null'
+                        - entity: input_number.ibbq_probe_5_target_temp
+                          name: Target 5
+                          line:
+                            color: rgb(97,97,97)
+                            width: 1
+                          filters:
+                            - map_y: 'hass.states[''sensor.ibbq_temperature_probe_5''].state
+                                > 32 ? y : null'
           - type: custom:popup-card
             title: Neakasa M1
             icon: mdi:inbox

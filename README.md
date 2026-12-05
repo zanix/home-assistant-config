@@ -493,10 +493,6 @@ Authors: [@AlexxIT](https://github.com/AlexxIT).
 
 A comprehensive camera card for Home Assistant
 
-### [Apexcharts Card](https://github.com/RomRider/apexcharts-card) [v2.2.3]
-
-📈 A Lovelace card to display advanced graphs and charts based on ApexChartsJS for Home Assistant
-
 ### [Auto Entities](https://github.com/thomasloven/lovelace-auto-entities) [v1.16.1]
 
 🔹Automatically populate the entities-list of lovelace cards
@@ -608,6 +604,10 @@ Adds highly configurable buttons that use actions and per-state styling.
 ### [Platinum Weather Card](https://github.com/tommyjlong/platinum-weather-card) [v1.2.0]
 
 This is a fully customisable weather card for Home Assistant with a graphical configuration.
+
+### [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) [v4.0.2]
+
+Highly customisable Lovelace card to plot interactive graphs. Brings scrolling, zooming, and much more!
 
 ### [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus) [v0.6.1]
 
