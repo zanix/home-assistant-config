@@ -305,19 +305,19 @@ Adaptive Lighting custom component for Home Assistant
 
 Authors: [@basnijholt](https://github.com/basnijholt), [@RubenKelevra](https://github.com/RubenKelevra), [@th3w1zard1](https://github.com/th3w1zard1), [@protyposis](https://github.com/protyposis).
 
-### [Bambu Lab](https://github.com/greghesp/ha-bambulab) [v2.4.0]
+### [Bambu Lab](https://github.com/greghesp/ha-bambulab) [v2.4.1]
 
 A Home Assistant Integration for Bambu Lab Printers
 
 Authors: [@greghesp](https://github.com/greghesp), [@AdrianGarside](https://github.com/AdrianGarside).
 
-### [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) [v3.8.1]
+### [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) [v3.9.1]
 
 A Home Assistant integration to provide battery details of devices
 
 Authors: [@andrew-codechimp](https://github.com/andrew-codechimp).
 
-### [Browser Mod](https://github.com/thomasloven/hass-browser_mod) [v3.4.2]
+### [Browser Mod](https://github.com/thomasloven/hass-browser_mod) [v3.5.0]
 
 🔹 A Home Assistant integration to turn your browser into a controllable entity and media player
 
@@ -345,13 +345,13 @@ Home Assistant integration for Dreame robot vacuums with map support
 
 Authors: [@tasshack](https://github.com/tasshack).
 
-### [Frigate](https://github.com/blakeblackshear/frigate-hass-integration) [v5.15.6]
+### [Frigate](https://github.com/blakeblackshear/frigate-hass-integration) [v5.16.0]
 
 Frigate integration for Home Assistant
 
 Authors: [@blakeblackshear](https://github.com/blakeblackshear), [@dermotduffy](https://github.com/dermotduffy), [@NickM-27](https://github.com/NickM-27).
 
-### [Gasbuddy](https://github.com/firstof9/ha-gasbuddy) [v1.6.3]
+### [Gasbuddy](https://github.com/firstof9/ha-gasbuddy) [v1.7.0]
 
 Component to integrate with GasBuddy fuel price tracker.
 
@@ -363,19 +363,19 @@ GE Home Appliances (SmartHQ) for Home Assistant
 
 Authors: [@simbaja](https://github.com/simbaja).
 
-### [Generate Readme](https://github.com/custom-components/readme) [v0.5.0]
+### [Generate Readme](https://github.com/custom-components/readme) [v0.6.0b2]
 
 Use Jinja and data from Home Assistant to generate your README.md file
 
 Authors: [@ludeeus](https://github.com/ludeeus).
 
-### [Google Home](https://github.com/leikoilja/ha-google-home) [v1.17.0]
+### [Google Home](https://github.com/leikoilja/ha-google-home) [v1.18.0]
 
 Google Home and Nest speakers: alarms, timers and Bluetooth presence tracking for Home Assistant
 
 Authors: [@leikoilja](https://github.com/leikoilja), [@DurgNomis-drol](https://github.com/DurgNomis-drol), [@ArnyminerZ](https://github.com/ArnyminerZ), [@KapJI](https://github.com/KapJI).
 
-### [Gui Recorder](https://github.com/martinandersen84/gui-recorder) [v0.8.40]
+### [Gui Recorder](https://github.com/martinandersen84/gui-recorder) [v0.8.42]
 
 Home Assistant custom component: manage recorder config and DB maintenance from a sidebar GUI panel (SQLite only)
 
@@ -399,19 +399,19 @@ Authors: [@bruxy70](https://github.com/bruxy70).
 
 Authors: [@n00bcodr](https://github.com/n00bcodr).
 
-### [Keymaster](https://github.com/FutureTense/keymaster) [v0.6.4]
+### [Keymaster](https://github.com/FutureTense/keymaster) [v0.8.1]
 
 Home Assistant integration for managing Z-Wave enabled locks
 
 Authors: [@FutureTense](https://github.com/FutureTense), [@firstof9](https://github.com/firstof9), [@raman325](https://github.com/raman325), [@tykeal](https://github.com/tykeal).
 
-### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.0.0]
+### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.2.1]
 
 A Home Assistant HACS integration that supports Kia Connect(Uvo) and Hyundai Bluelink. The integration supports the EU, Canada and the USA.
 
 Authors: [@fuatakgun](https://github.com/fuatakgun).
 
-### [Mail And Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages) [v0.6.9]
+### [Mail And Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages) [v0.6.11]
 
 Home Assistant integration providing day of package counts and USPS informed delivery images.
 
@@ -423,9 +423,9 @@ Fill out your Media Player Entity with MQTT Topics
 
 Authors: [@bkbilly](https://github.com/bkbilly).
 
-### [Neakasa Litterbox](https://github.com/roquerodrigo/ha-neakasa-litterbox) [v1.8.1]
+### [Neakasa Litterbox](https://github.com/roquerodrigo/ha-neakasa-litterbox) [v1.8.4]
 
-Home Assistant cloud-push integration for the Neakasa M1 self-cleaning litter box (real-time MQTT + polling fallback)
+Home Assistant integration for the Neakasa M1 self-cleaning litter box. Follow the sand level, alerts and each cat's visits and weight, and start cleaning or leveling.
 
 Authors: [@roquerodrigo](https://github.com/roquerodrigo).
 
@@ -435,13 +435,13 @@ OpenSprinkler Integration for Home Assistant
 
 Authors: [@vinteo](https://github.com/vinteo).
 
-### [Proflame2 Home Assistant Integration](https://github.com/jeffgregx2/HACS-Proflame2) [v0.7.1]
+### [Proflame2 Home Assistant Integration](https://github.com/jeffgregx2/HACS-Proflame2) [v0.7.2]
 
 HA Plugin to add support for Proflame2 RF controllers (fireplaces)
 
 Authors: [@jeffgregx2](https://github.com/jeffgregx2).
 
-### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v5.11.1]
+### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v5.12.0]
 
 A scary 👻 powerful toolbox 🧰 for Home Assistant 🏡
 
@@ -453,19 +453,19 @@ MySubaru Connected Services Custom Component for Home Assistant
 
 Authors: [@G-Two](https://github.com/G-Two).
 
-### [Tapo: Cameras Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control) [v7.2.14]
+### [Tapo: Cameras Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control) [v7.3.13]
 
 Control for Tapo cameras as a Home Assistant component
 
 Authors: [@JurajNyiri](https://github.com/JurajNyiri).
 
-### [Uix](https://github.com/Lint-Free-Technology/uix) [v9.0.0]
+### [Uix](https://github.com/Lint-Free-Technology/uix) [v9.1.0]
 
 💡 UI eXtension 💡 Add CSS styles to (almost) any part of the Home Assistant UI.
 
 Authors: [@Lint-Free-Technology](https://github.com/Lint-Free-Technology).
 
-### [UNRAID](https://github.com/tinkerologie/ha-unraid) [v2026.11.2]
+### [UNRAID](https://github.com/tinkerologie/ha-unraid) [v2026.12.0]
 
 Monitor and control your Unraid server directly from Home Assistant. Track system metrics (CPU, RAM, disk usage), manage VMs and Docker containers, monitor UPS status, and receive real-time alerts. Features automated discovery and an easy-to-use interface for seamless integration with your smart home.
 
@@ -501,15 +501,15 @@ A comprehensive camera card for Home Assistant
 
 🔹Automatically populate the entities-list of lovelace cards
 
-### [Badge Horizontal Container Card](https://github.com/selvalt7/badge-horizontal-container-card) [v0.4.3]
+### [Badge Horizontal Container Card](https://github.com/selvalt7/badge-horizontal-container-card) [v0.5.0]
 
 Simple badge container card for Home Assistant
 
-### [Bar Card](https://github.com/vogon1/bar-card) [v5.0.1]
+### [Bar Card](https://github.com/vogon1/bar-card) [v5.1.0]
 
 Customizable Animated Bar card for Home Assistant Lovelace
 
-### [Battery State Card / Entity Row](https://github.com/maxwroc/battery-state-card) [v4.2.0]
+### [Battery State Card / Entity Row](https://github.com/maxwroc/battery-state-card) [v4.3.0]
 
 Battery state card for Home Assistant
 
@@ -517,7 +517,7 @@ Battery state card for Home Assistant
 
 Bubble Card is a minimalist and customizable card collection for Home Assistant, featuring modern pop-ups and an integrated Module Store with over 100 community-made modules.
 
-### [Button Card](https://github.com/custom-cards/button-card) [v7.1.0-de.2]
+### [Button Card](https://github.com/custom-cards/button-card) [v7.1.1]
 
 ❇️ Lovelace button-card for home assistant
 
@@ -533,11 +533,11 @@ Home Assistant custom features for tile cards and more. Call any action using bu
 
 Dreame Vacuum Map Card for Home Assistant Integration
 
-### [Entity Progress Card](https://github.com/francois-le-ko4la/lovelace-entity-progress-card) [v1.6.3]
+### [Entity Progress Card](https://github.com/francois-le-ko4la/lovelace-entity-progress-card) [v1.6.4]
 
 Entity progress card for Home Assistant
 
-### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.3.7]
+### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.3.8]
 
 Expander card for HomeAssistant
 
@@ -581,7 +581,7 @@ Hourly weather card for Home Assistant. Visualize upcoming weather conditions as
 
 🔹 Get more control over the placement of lovelace cards.
 
-### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.1.28]
+### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.1]
 
 Material Design 3 Color Theme Generation and Component Modification for Home Assistant
 
@@ -589,15 +589,15 @@ Material Design 3 Color Theme Generation and Component Modification for Home Ass
 
 Minimalistic graph card for Home Assistant Lovelace UI
 
-### [Mini Media Player](https://github.com/kalkih/mini-media-player) [v1.16.12]
+### [Mini Media Player](https://github.com/kalkih/mini-media-player) [v1.17.0]
 
 Minimalistic media card for Home Assistant Lovelace UI
 
-### [Mushroom](https://github.com/piitaya/lovelace-mushroom) [v5.3.0]
+### [Mushroom](https://github.com/piitaya/lovelace-mushroom) [v5.4.0]
 
 Build a beautiful Home Assistant dashboard easily
 
-### [Opensprinkler Card](https://github.com/rianadon/opensprinkler-card) [v1.13]
+### [Opensprinkler Card](https://github.com/rianadon/opensprinkler-card) [v1.14]
 
 Home Assistant card for collecting OpenSprinkler status
 
@@ -613,7 +613,7 @@ This is a fully customisable weather card for Home Assistant with a graphical co
 
 A power distribution card inspired by the official Energy Distribution card for Home Assistant
 
-### [Simple Tabs Card](https://github.com/agoberg85/home-assistant-simple-tabs) [v1.5.0]
+### [Simple Tabs Card](https://github.com/agoberg85/home-assistant-simple-tabs) [v1.6.0]
 
 A simple and configurable tabs card for Home Assistant Dashboards.
 
@@ -629,7 +629,7 @@ Streamline your Lovelace configuration with with a card template system.
 
 a custom card for home assistant that utilizes tabs to segregate individual cards.
 
-### [Timer Bar Card](https://github.com/rianadon/timer-bar-card) [v1.31.1]
+### [Timer Bar Card](https://github.com/rianadon/timer-bar-card) [v1.32.0]
 
 A progress bar display for Home Assistant timers
 
@@ -645,11 +645,11 @@ Minimalistic uptime card for Home Assistant Lovelace UI
 
 📐 Home Assistant Card: Group multiple cards into a single sleek card.
 
-### [Wind Rose Card](https://github.com/aukedejong/lovelace-windrose-card) [v2.8.0]
+### [Wind Rose Card](https://github.com/aukedejong/lovelace-windrose-card) [v2.8.1]
 
 Home Assistant Lovelace Windrose Card
 
-### [Windy Card](https://github.com/timmaurice/lovelace-windy-card) [v1.16.0]
+### [Windy Card](https://github.com/timmaurice/lovelace-windy-card) [v1.17.0]
 
 A Lovelace card that embeds the Windy.com interactive weather map and spot forecast directly into your Home Assistant dashboard.
 
@@ -659,9 +659,11 @@ This card provides a user-friendly way to fully control map-based vacuums in Hom
 
 ---
 
-</details><details><summary>1 Themes</summary>
+</details>
 
-### [Material You Theme   A Fully Featured Implementation Of Material Design 3](https://github.com/Nerwyn/material-you-theme) [v5.0.15]
+<details><summary>1 Themes</summary>
+
+### [Material You Theme   A Fully Featured Implementation Of Material Design 3](https://github.com/Nerwyn/material-you-theme) [v5.0.16]
 
 Material Design 3 Theme for Home Assistant
 
@@ -946,7 +948,7 @@ Readme generated by the [custom readme integration](https://github.com/custom-co
 [home-assistant]: https://home-assistant.io
 
 [ha-version]: https://www.home-assistant.io/blog/categories/release-notes/
-[ha-version-shield]: https://img.shields.io/badge/2026.11.2-555555?style=flat-square&logo=home-assistant
+[ha-version-shield]: https://img.shields.io/badge/2026.11.3-555555?style=flat-square&logo=home-assistant
 
 [github-build-status-shield]: https://img.shields.io/github/actions/workflow/status/zanix/home-assistant-config/home-assistant.yaml?branch=master&style=flat-square&logo=github-actions&logoColor=838B95
 [github-build-status]: https://github.com/zanix/home-assistant-config/actions/workflows/home-assistant.yaml
