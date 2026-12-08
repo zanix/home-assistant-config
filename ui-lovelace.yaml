@@ -359,8 +359,12 @@ views:
                   Oven\");\n  }\n\n  return label.join(\" ⸱ \");\n]]]\n"
                 icon: '[[[ return variables.icon ]]]'
                 label: "[[[\n  let label = [];\n  if (entity.state !== 'unavailable')\
-                  \ {\n    if (entity.state !== 'Off') {\n      label.push(states['sensor.ge_oven_raw_temperature'].state\
-                  \ + \"°F\");\n    }\n    if (states['binary_sensor.ge_oven_cooktop_status'].state\
+                  \ {\n    if (entity.state === 'Preheat') {\n      label.push(\n\
+                  \        states['sensor.ge_oven_display_temperature'].state + \"\
+                  °F\"\n        + \" ➔ \" + states['water_heater.ge_oven'].attributes.temperature\
+                  \ + \"°F\"\n      );\n    }\n    else if (entity.state !== 'Off')\
+                  \ {\n      label.push(\n        states['sensor.ge_oven_display_temperature'].state\
+                  \ + \"°F\"\n      );\n    }\n    if (states['binary_sensor.ge_oven_cooktop_status'].state\
                   \ === 'on') {\n      let cooktop = [];\n      if (states['binary_sensor.ge_oven_cooktop_status_left_front_on'].state\
                   \ === 'on') {\n        cooktop.push(\"LF\");\n      }\n      if\
                   \ (states['binary_sensor.ge_oven_cooktop_status_right_front_on'].state\
@@ -911,21 +915,6 @@ views:
               chips:
                 - type: conditional
                   conditions:
-                    - entity: binary_sensor.athos_connected
-                      state: 'on'
-                  chip:
-                    type: template
-                    entity: binary_sensor.athos_connected
-                    icon_color: lime
-                    icon: mdi:gamepad-square-outline
-                    tap_action:
-                      action: fire-dom-event
-                      browser_mod:
-                        service: browser_mod.popup
-                        data:
-                          popup_card_id: computer-athos
-                - type: conditional
-                  conditions:
                     - entity: binary_sensor.quest_interactive
                       state: 'on'
                   chip:
@@ -1098,6 +1087,21 @@ views:
                         service: browser_mod.popup
                         data:
                           popup_card_id: computer-workstation
+                - type: conditional
+                  conditions:
+                    - entity: binary_sensor.athos_connected
+                      state: 'on'
+                  chip:
+                    type: template
+                    entity: binary_sensor.athos_connected
+                    icon_color: lime
+                    icon: mdi:gamepad-square-outline
+                    tap_action:
+                      action: fire-dom-event
+                      browser_mod:
+                        service: browser_mod.popup
+                        data:
+                          popup_card_id: computer-athos
                 - type: conditional
                   conditions:
                     - entity: binary_sensor.cartago_connected
@@ -4222,6 +4226,12 @@ views:
                       }}°F'
                     tap_action:
                       action: more-info
+                    visibility:
+                      - condition: not
+                        conditions:
+                          - condition: template
+                            value_template: '{{ is_state_attr("climate.ecobee", "target_temp_high",
+                              none) }}'
                   - type: custom:mushroom-template-badge
                     entity: climate.ecobee
                     icon: mdi:fire
@@ -4231,6 +4241,12 @@ views:
                       }}°F'
                     tap_action:
                       action: more-info
+                    visibility:
+                      - condition: not
+                        conditions:
+                          - condition: template
+                            value_template: '{{ is_state_attr("climate.ecobee", "target_temp_low",
+                              none) }}'
                   - type: custom:mushroom-template-badge
                     entity: climate.ecobee
                     icon: mdi:thermostat
@@ -4239,6 +4255,12 @@ views:
                     content: '{{ state_attr(entity, ''temperature'') | round(0) }}°F'
                     tap_action:
                       action: more-info
+                    visibility:
+                      - condition: not
+                        conditions:
+                          - condition: template
+                            value_template: '{{ is_state_attr("climate.ecobee", "temperature",
+                              none) }}'
                   - type: custom:mushroom-template-badge
                     entity: sensor.ecobee_current_humidity
                     icon: mdi:water-percent
@@ -4257,6 +4279,8 @@ views:
                     filters:
                       - resample: 5m
                 layout:
+                  legend:
+                    y: 1.15
                   yaxis:
                     tickformat: .0f
                     nticks: 4
@@ -4264,6 +4288,8 @@ views:
                       include:
                         - 65
                         - 80
+                  xaxis:
+                    tickformat: '%-I:%M %p'
                   yaxis2:
                     overlaying: y
                     side: right
@@ -4528,10 +4554,11 @@ views:
                       layout:
                         showlegend: true
                         legend:
-                          orientation: h
-                          'true': -0.2
+                          y: 1.15
                         margin:
                           t: 15
+                        xaxis:
+                          tickformat: '%-I:%M %p'
                         yaxis:
                           tickformat: .0f
                           nticks: 4
@@ -4624,10 +4651,11 @@ views:
                       layout:
                         showlegend: true
                         legend:
-                          orientation: h
-                          'true': -0.2
+                          y: 1.15
                         margin:
                           t: 15
+                        xaxis:
+                          tickformat: '%-I:%M %p'
                         yaxis:
                           tickformat: .0f
                           nticks: 4
@@ -4710,6 +4738,8 @@ views:
                     filters:
                       - resample: 5m
                 layout:
+                  xaxis:
+                    tickformat: '%-I:%M %p'
                   yaxis:
                     tickformat: .0f
                     nticks: 4
@@ -6828,24 +6858,17 @@ views:
                   button_type: slider
                   name: Monitor
                   icon: mdi:apps
-                  use_accent_color: true
                   entity: light.magicmirror_monitor
-                  show_state: true
-                  show_attribute: true
-                  show_last_changed: false
-                  attribute: brightness
-                  styles: ".bubble-sub-button-2 > ha-icon {\n  color: var(--red-color)\
+                  state_content: brightness
+                  tap_action:
+                    action: toggle
+                  styles: ".bubble-sub-button-1 > ha-icon {\n  color: var(--red-color)\
                     \ !important;\n}"
                   sub_button:
                     main:
-                      - entity: light.magicmirror_monitor
-                        name: More Info
-                        icon: mdi:palette
-                        state_background: false
                       - entity: sensor.magicmirror_system_updates_count
                         name: System Updates
                         show_background: false
-                        show_state: true
                         icon: mdi:arrow-up-bold-circle
                         tap_action:
                           action: fire-dom-event
@@ -6864,9 +6887,11 @@ views:
                           - condition: numeric_state
                             entity: sensor.magicmirror_system_updates_count
                             above: 0
+                        state_content: state
+                      - entity: light.magicmirror_monitor
+                        name: More Info
+                        icon: mdi:information
                     bottom: []
-                  tap_action:
-                    action: toggle
                 - type: heading
                   icon: mdi:debian
                   heading: System
@@ -11755,35 +11780,34 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.living_room_floor_lamp
                   name: Floor Lamp
-                  use_accent_color: false
-                  show_attribute: true
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
-                    - entity: light.living_room_floor_lamp
-                      name: More Info
-                      icon: mdi:palette
-                      light_background: true
-                  modules:
-                    - light_color_state
+                    main:
+                      - entity: light.living_room_floor_lamp
+                        name: More Info
+                        icon: mdi:information
+                    bottom: []
+                  modules: []
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.living_room_fan_light
                   name: Fan Light
-                  use_accent_color: true
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   modules: []
-                  state_content: brightness
                 - features:
                     - type: fan-speed
                   type: tile
@@ -11812,10 +11836,8 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: switch
-                  card_layout: large
                   entity: light.hallway
                   name: Hallway Light
-                  use_accent_color: true
                   tap_action:
                     action: toggle
                   hold_action:
@@ -11935,12 +11957,9 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.kitchen
                   name: Main
-                  use_accent_color: true
-                  show_attribute: true
-                  attribute: brightness
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
@@ -11953,31 +11972,28 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: slider
-                      card_layout: large
                       entity: light.kitchen_island
                       name: Island
-                      use_accent_color: false
-                      show_attribute: true
+                      state_content:
+                        - brightness
+                        - rgb_color
                       tap_action:
                         action: toggle
                       hold_action:
                         action: more-info
                       sub_button:
-                        - entity: light.kitchen_island
-                          name: More Info
-                          icon: mdi:palette
-                          light_background: true
-                      modules:
-                        - light_color_state
+                        main:
+                          - entity: light.kitchen_island
+                            name: More Info
+                            icon: mdi:information
+                        bottom: []
+                      modules: []
                     - type: custom:bubble-card
                       card_type: button
                       button_type: slider
-                      card_layout: large
                       entity: light.dining_room
                       name: Dining
-                      use_accent_color: true
-                      show_attribute: true
-                      attribute: brightness
+                      state_content: brightness
                       tap_action:
                         action: toggle
                       hold_action:
@@ -11986,10 +12002,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.mud_room
                       name: Mud Room
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -12001,7 +12015,6 @@ views:
                       card_layout: large
                       entity: switch.grow_light
                       name: Grow Light
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -12188,12 +12201,9 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.family_room
                   name: Main
-                  use_accent_color: true
-                  show_attribute: true
-                  attribute: brightness
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
@@ -12202,12 +12212,9 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.family_room_lamp
                   name: Lamp
-                  use_accent_color: true
-                  show_attribute: true
-                  attribute: brightness
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
@@ -12220,12 +12227,9 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: slider
-                      card_layout: large
                       entity: light.basement_hallway
                       name: Hallway
-                      use_accent_color: true
-                      show_attribute: true
-                      attribute: brightness
+                      state_content: brightness
                       tap_action:
                         action: toggle
                       hold_action:
@@ -12237,7 +12241,6 @@ views:
                       card_layout: large
                       entity: light.stairway
                       name: Stairs
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -12249,7 +12252,6 @@ views:
                       card_layout: large
                       entity: light.under_stairway
                       name: Under Stairs
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -12382,16 +12384,14 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.ethan_bedroom
                   name: Main
-                  use_accent_color: true
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   modules: []
-                  state_content: brightness
                 - type: heading
                   icon: mdi:light-flood-up
                   heading: Nebula Projector
@@ -12427,10 +12427,11 @@ views:
                       - type: custom:bubble-card
                         card_type: button
                         button_type: slider
-                        card_layout: large
                         entity: light.nebula_projector_ethan_light
                         name: Projector
-                        use_accent_color: false
+                        state_content:
+                          - brightness
+                          - rgb_color
                         tap_action:
                           action: toggle
                         hold_action:
@@ -12439,12 +12440,8 @@ views:
                           main:
                             - entity: light.nebula_projector_ethan_light
                               name: More Info
-                              icon: mdi:palette
-                              light_background: true
+                              icon: mdi:information
                           bottom: []
-                        modules:
-                          - light_color_state
-                        state_content: []
                       - square: false
                         type: grid
                         columns: 2
@@ -12452,12 +12449,9 @@ views:
                           - type: custom:bubble-card
                             card_type: button
                             button_type: slider
-                            card_layout: large
                             entity: light.nebula_projector_ethan_laser
                             name: Laser
-                            use_accent_color: true
-                            show_attribute: true
-                            attribute: brightness
+                            state_content: brightness
                             tap_action:
                               action: toggle
                             hold_action:
@@ -12466,12 +12460,9 @@ views:
                           - type: custom:bubble-card
                             card_type: button
                             button_type: slider
-                            card_layout: large
                             entity: fan.nebula_projector_ethan_motor
                             name: Motor
-                            use_accent_color: true
-                            show_attribute: true
-                            attribute: brightness
+                            state_content: percentage
                             tap_action:
                               action: toggle
                             hold_action:
@@ -12534,9 +12525,7 @@ views:
                   card_layout: large
                   entity: light.emma_bedroom
                   name: Main
-                  use_accent_color: true
-                  show_attribute: true
-                  attribute: brightness
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
@@ -12577,22 +12566,21 @@ views:
                       - type: custom:bubble-card
                         card_type: button
                         button_type: slider
-                        card_layout: large
                         entity: light.nebula_projector_emma_light
                         name: Projector
-                        use_accent_color: false
-                        show_attribute: true
+                        state_content:
+                          - brightness
+                          - rgb_color
                         tap_action:
                           action: toggle
                         hold_action:
                           action: more-info
                         sub_button:
-                          - entity: light.nebula_projector_emma_light
-                            name: More Info
-                            icon: mdi:palette
-                            light_background: true
-                        modules:
-                          - light_color_state
+                          main:
+                            - entity: light.nebula_projector_emma_light
+                              name: More Info
+                              icon: mdi:information
+                          bottom: []
                       - square: false
                         type: grid
                         columns: 2
@@ -12600,12 +12588,9 @@ views:
                           - type: custom:bubble-card
                             card_type: button
                             button_type: slider
-                            card_layout: large
                             entity: light.nebula_projector_emma_laser
                             name: Laser
-                            use_accent_color: true
-                            show_attribute: true
-                            attribute: brightness
+                            state_content: brightness
                             tap_action:
                               action: toggle
                             hold_action:
@@ -12614,12 +12599,9 @@ views:
                           - type: custom:bubble-card
                             card_type: button
                             button_type: slider
-                            card_layout: large
                             entity: fan.nebula_projector_emma_motor
                             name: Motor
-                            use_accent_color: true
-                            show_attribute: true
-                            attribute: brightness
+                            state_content: percentage
                             tap_action:
                               action: toggle
                             hold_action:
@@ -12711,12 +12693,9 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.main_bedroom
                   name: Main
-                  use_accent_color: true
-                  show_attribute: true
-                  attribute: brightness
+                  state_content: brightness
                   tap_action:
                     action: toggle
                   hold_action:
@@ -12729,35 +12708,31 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: slider
-                      card_layout: large
                       entity: light.main_bedroom_fan_light
                       name: Fan Light
-                      use_accent_color: true
+                      state_content: brightness
                       tap_action:
                         action: toggle
                       hold_action:
                         action: more-info
                       modules: []
-                      state_content: brightness
                     - type: custom:bubble-card
                       card_type: button
                       button_type: slider
                       card_layout: large
                       entity: light.main_bedroom_floor_lamp
                       name: Floor Lamp
-                      use_accent_color: false
-                      show_attribute: true
+                      state_content: brightness
                       tap_action:
                         action: toggle
                       hold_action:
                         action: more-info
                       sub_button:
-                        - entity: light.main_bedroom_floor_lamp
-                          name: More Info
-                          icon: mdi:palette
-                          light_background: true
-                      modules:
-                        - light_color_state
+                        main:
+                          - entity: light.main_bedroom_floor_lamp
+                            name: More Info
+                            icon: mdi:information
+                        bottom: []
                 - features:
                     - type: fan-speed
                   type: tile
@@ -12989,30 +12964,6 @@ views:
                   heading_style: subtitle
                   badges:
                     - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_adapt_brightness_office_main
-                      icon: mdi:brightness-auto
-                      color: '{{ iif(is_state(entity, "on"), "amber", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_adapt_color_office_main
-                      icon: mdi:palette
-                      color: '{{ iif(is_state(entity, "on"), "pink", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_sleep_mode_office_main
-                      icon: mdi:sleep
-                      color: '{{ iif(is_state(entity, "on"), "cyan", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_office_main
-                      icon: mdi:theme-light-dark
-                      color: '{{ iif(is_state(entity, "on"), "green", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
                       entity: light.joshua_office_lights
                       content: '{{ expand(entity) | selectattr("state", "==", "on")
                         | list | count }}/{{ expand(entity) | list | count }}'
@@ -13023,45 +12974,184 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.joshua_office
                   name: Main
-                  use_accent_color: false
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
                     main:
+                      - entity: switch.adaptive_lighting_adapt_brightness_office_main
+                        name: Adapt Brightness
+                        icon: mdi:brightness-auto
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_adapt_color_office_main
+                        name: Adapt Color
+                        icon: mdi:palette
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_sleep_mode_office_main
+                        name: Sleep Mode
+                        icon: mdi:sleep
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_office_main
+                        name: Adapt
+                        icon: mdi:theme-light-dark
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
                       - entity: light.joshua_office
                         name: More Info
-                        icon: mdi:palette
-                        light_background: true
+                        icon: mdi:information
                     bottom: []
                   modules:
-                    - light_color_state
-                  state_content: []
+                    - smart_sub_button_styling
+                  smart_sub_button_styling:
+                    styles:
+                      - sub_button_index: 1
+                        name: Adapt Brightness
+                        color_styling:
+                          icon_color: amber
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_adapt_brightness_office_main
+                      - sub_button_index: 2
+                        name: Adapt Color
+                        color_styling:
+                          icon_color: pink
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_adapt_color_office_main
+                      - sub_button_index: 3
+                        name: Sleep Mode
+                        color_styling:
+                          icon_color: cyan
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_sleep_mode_office_main
+                      - sub_button_index: 4
+                        name: Adapt
+                        color_styling:
+                          icon_color: green
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_office_main
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.wled_joshua_office_desk
                   name: Desk
-                  use_accent_color: false
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
                     main:
+                      - entity: switch.adaptive_lighting_office_desk_adapt_brightness
+                        name: Adapt Brightness
+                        icon: mdi:brightness-auto
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_office_desk_adapt_color
+                        name: Adapt Color
+                        icon: mdi:palette
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_office_desk_sleep_mode
+                        name: Sleep Mode
+                        icon: mdi:sleep
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_office_desk
+                        name: Adapt
+                        icon: mdi:theme-light-dark
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
                       - entity: light.wled_joshua_office_desk
                         name: More Info
-                        icon: mdi:palette
-                        light_background: true
+                        icon: mdi:information
                     bottom: []
                   modules:
-                    - light_color_state
-                  state_content: []
+                    - smart_sub_button_styling
+                  smart_sub_button_styling:
+                    styles:
+                      - sub_button_index: 1
+                        name: Adapt Brightness
+                        color_styling:
+                          icon_color: amber
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_office_desk_adapt_brightness
+                      - sub_button_index: 2
+                        name: Adapt Color
+                        color_styling:
+                          icon_color: pink
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_office_desk_adapt_color
+                      - sub_button_index: 3
+                        name: Sleep Mode
+                        color_styling:
+                          icon_color: cyan
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_office_desk_sleep_mode
+                      - sub_button_index: 4
+                        name: Adapt
+                        color_styling:
+                          icon_color: green
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_office_desk
                 - type: grid
                   columns: 2
                   square: false
@@ -13069,10 +13159,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.joshua_office_workbench
                       name: Workbench
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13081,10 +13169,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.joshua_office_shelf_led
                       name: Shelf
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13145,30 +13231,6 @@ views:
                   heading_style: subtitle
                   badges:
                     - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_adapt_brightness_amy_office
-                      icon: mdi:brightness-auto
-                      color: '{{ iif(is_state(entity, "on"), "amber", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_adapt_color_amy_office
-                      icon: mdi:palette
-                      color: '{{ iif(is_state(entity, "on"), "pink", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_sleep_mode_amy_office
-                      icon: mdi:sleep
-                      color: '{{ iif(is_state(entity, "on"), "cyan", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
-                      entity: switch.adaptive_lighting_amy_office
-                      icon: mdi:theme-light-dark
-                      color: '{{ iif(is_state(entity, "on"), "green", "gray") }}'
-                      tap_action:
-                        action: toggle
-                    - type: custom:mushroom-template-badge
                       entity: light.amy_office_lights
                       content: '{{ expand(entity) | selectattr("state", "==", "on")
                         | list | count }}/{{ expand(entity) | list | count }}'
@@ -13179,22 +13241,93 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.amy_office
                   name: Main
-                  use_accent_color: false
-                  show_attribute: true
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
-                    - entity: light.amy_office
-                      name: More Info
-                      icon: mdi:palette
-                      light_background: true
+                    main:
+                      - entity: switch.adaptive_lighting_adapt_brightness_amy_office
+                        name: Adapt Brightness
+                        icon: mdi:brightness-auto
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_adapt_color_amy_office
+                        name: Adapt Color
+                        icon: mdi:palette
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_sleep_mode_amy_office
+                        name: Sleep Mode
+                        icon: mdi:sleep
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: switch.adaptive_lighting_amy_office
+                        name: Adapt
+                        icon: mdi:theme-light-dark
+                        state_background: false
+                        tap_action:
+                          action: toggle
+                        hold_action:
+                          action: more-info
+                      - entity: light.amy_office
+                        name: More Info
+                        icon: mdi:information
+                    bottom: []
                   modules:
-                    - light_color_state
+                    - smart_sub_button_styling
+                  smart_sub_button_styling:
+                    styles:
+                      - sub_button_index: 1
+                        name: Adapt Brightness
+                        color_styling:
+                          icon_color: amber
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_adapt_brightness_amy_office
+                      - sub_button_index: 2
+                        name: Adapt Color
+                        color_styling:
+                          icon_color: pink
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_adapt_color_amy_office
+                      - sub_button_index: 3
+                        name: Sleep Mode
+                        color_styling:
+                          icon_color: cyan
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_sleep_mode_amy_office
+                      - sub_button_index: 4
+                        name: Adapt
+                        color_styling:
+                          icon_color: green
+                          icon_color_not_met: grey
+                          condition:
+                            - condition: switch.is_on
+                              target:
+                                entity_id: switch.adaptive_lighting_amy_office
           - type: custom:popup-card
             title: Utility
             icon: mdi:progress-wrench
@@ -13270,10 +13403,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.cold_storage
                       name: Cold Storage
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13282,10 +13413,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.utility
                       name: Utility
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13503,38 +13632,41 @@ views:
                   card_layout: large
                   entity: light.outside_entry
                   name: Front Entry
-                  use_accent_color: false
-                  show_attribute: true
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
-                    - entity: light.outside_entry
-                      name: More Info
-                      icon: mdi:palette
-                      light_background: true
-                  modules:
-                    - light_color_state
+                    main:
+                      - entity: light.outside_entry
+                        name: More Info
+                        icon: mdi:information
+                    bottom: []
+                  modules: []
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.outside_garage
                   name: Garage Front
-                  use_accent_color: false
-                  show_attribute: true
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
                   sub_button:
-                    - entity: light.outside_garage
-                      name: More Info
-                      icon: mdi:palette
-                      light_background: true
-                  modules:
-                    - light_color_state
+                    main:
+                      - entity: light.outside_garage
+                        name: More Info
+                        icon: mdi:information
+                    bottom: []
+                  modules: []
                 - square: false
                   type: grid
                   columns: 3
@@ -13542,10 +13674,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.outside_side
                       name: Side
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13554,10 +13684,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.outside_back
                       name: Back
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13566,10 +13694,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.outside_eve
                       name: Eve
-                      use_accent_color: true
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13733,12 +13859,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.garage
                       name: Main
-                      use_accent_color: true
-                      show_attribute: true
-                      attribute: brightness
                       tap_action:
                         action: toggle
                       hold_action:
@@ -13747,12 +13869,8 @@ views:
                     - type: custom:bubble-card
                       card_type: button
                       button_type: switch
-                      card_layout: large
                       entity: light.garage_door_light
                       name: Opener
-                      use_accent_color: true
-                      show_attribute: true
-                      attribute: brightness
                       tap_action:
                         action: toggle
                       hold_action:
@@ -14633,13 +14751,14 @@ views:
                       layout:
                         showlegend: true
                         legend:
-                          orientation: h
-                          'true': -0.2
+                          y: 1.15
                         margin:
                           t: 15
                           xaxis:
                             rangeslider:
                               visible: true
+                        xaxis:
+                          tickformat: '%-I:%M %p'
                         yaxis:
                           tickformat: .1f
                           nticks: 4
@@ -14836,11 +14955,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15018,11 +15137,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15189,11 +15308,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15360,11 +15479,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15531,11 +15650,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15702,11 +15821,11 @@ views:
                                   height: 350
                                   showlegend: true
                                   legend:
-                                    orientation: h
-                                    'true': -0.45
+                                    y: 1.15
                                   margin:
                                     t: 15
                                   xaxis:
+                                    tickformat: '%-I:%M %p'
                                     rangeslider:
                                       visible: true
                                   yaxis:
@@ -15887,11 +16006,11 @@ views:
                         height: 550
                         showlegend: true
                         legend:
-                          orientation: h
-                          'true': -0.35
+                          y: -0.35
                         margin:
                           t: 15
                         xaxis:
+                          tickformat: '%-I:%M %p'
                           rangeslider:
                             visible: true
                         yaxis:
@@ -18931,11 +19050,13 @@ views:
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.xmas_tree
                   name: Tree
                   icon: mdi:pine-tree
-                  use_accent_color: false
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
@@ -18944,20 +19065,19 @@ views:
                     main:
                       - entity: light.xmas_tree
                         name: More Info
-                        icon: mdi:palette
-                        light_background: true
+                        icon: mdi:information
                     bottom: []
-                  modules:
-                    - light_color_state
-                  state_content: []
+                  modules: []
                 - type: custom:bubble-card
                   card_type: button
                   button_type: slider
-                  card_layout: large
                   entity: light.wled_mario_star_main
                   name: Star
                   icon: mdi:star-face
-                  use_accent_color: false
+                  state_content:
+                    - brightness
+                    - color_temp_kelvin
+                    - rgb_color
                   tap_action:
                     action: toggle
                   hold_action:
@@ -18966,33 +19086,19 @@ views:
                     main:
                       - entity: light.wled_mario_star_main
                         name: More Info
-                        icon: mdi:palette
-                        light_background: true
+                        icon: mdi:information
                     bottom: []
-                  modules:
-                    - light_color_state
-                  state_content: []
+                  modules: []
                 - type: custom:bubble-card
                   card_type: button
-                  button_type: slider
-                  card_layout: large
+                  button_type: switch
                   entity: light.outside_eve
                   name: Eve
-                  use_accent_color: false
                   tap_action:
                     action: toggle
                   hold_action:
                     action: more-info
-                  sub_button:
-                    main:
-                      - entity: light.outside_eve
-                        name: More Info
-                        icon: mdi:palette
-                        light_background: true
-                    bottom: []
-                  modules:
-                    - light_color_state
-                  state_content: []
+                  modules: []
           - type: custom:popup-card
             title: Fireplace
             icon: mdi:fireplace
