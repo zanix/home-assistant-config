@@ -15,11 +15,11 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6043 |
-| Sensors        | 2020 |
-| Binary Sensors | 540 |
-| Lights         | 92 |
-| Switches       | 962 |
+| All Entities   | 6049 |
+| Sensors        | 2058 |
+| Binary Sensors | 543 |
+| Lights         | 93 |
+| Switches       | 882 |
 
 ## Add-ons
 
@@ -395,11 +395,11 @@ Authors: [@fillefilip8](https://github.com/fillefilip8), [@DrR0X-glitch](https:/
 
 Authors: [@bruxy70](https://github.com/bruxy70).
 
-### [Jellyfin](https://github.com/n00bcodr/jellyfin) [v0.0.9]
+### [Jellyha](https://github.com/zupancicmarko/JellyHA) [v1.8.3]
 
-[WIP] Jellyfin HomeAssistant Integration using API
+Jellyfin Custom Integration for Home Assistant
 
-Authors: [@n00bcodr](https://github.com/n00bcodr).
+Authors: [@zupancicmarko](https://github.com/zupancicmarko).
 
 ### [Keymaster](https://github.com/FutureTense/keymaster) [v0.8.1]
 
