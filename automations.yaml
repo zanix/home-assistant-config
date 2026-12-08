@@ -211,29 +211,36 @@
   alias: ⏯ Living Room Sound Mode
   description: Changes the soundbar sound mode based on Source
   triggers:
-  - entity_id:
-    - media_player.androidtv_living_room
+  - entity_id: media_player.universal_living_room
+    attribute: source
     trigger: state
-    attribute: app_name
+  - entity_id: media_player.samsung_soundbar_hw_q990c
+    attribute: source
+    trigger: state
   conditions:
   - condition: not
     conditions:
     - condition: state
-      entity_id: media_player.samsung_soundbar
+      entity_id: media_player.samsung_soundbar_hw_q990c
       state: 'off'
+  - condition: template
+    value_template: '{{ sound_mode != state_attr("media_player.samsung_soundbar_hw_q990c",
+      "sound_mode") }}'
   actions:
-  - variables:
-      app_name: '{{ trigger.to_state.attributes.app_name  }}'
-      sound_mode: "{%- if app_name in ['SmartTube', 'YouTube', 'YouTube Kids', 'Cartoon
-        Network', 'PBS Kids', 'Crunchyroll'] -%}\n  Adaptive Sound\n{%- elif app_name
-        in ['Spotify'] -%}\n  Surround\n{%- else -%}\n  Standard\n{%- endif -%}"
+  - target:
+      entity_id: media_player.samsung_soundbar_hw_q990c
+    data:
+      sound_mode: '{{ sound_mode }}'
+    action: media_player.select_sound_mode
+  - delay:
+      seconds: 30
   - choose:
     - conditions:
       - condition: template
-        value_template: '{{ app_name == ''SmartTube'' }}'
+        value_template: '{{ source == ''SmartTube'' }}'
       - condition: media_player.is_volume
         target:
-          entity_id: media_player.samsung_soundbar
+          entity_id: media_player.samsung_soundbar_hw_q990c
         options:
           behavior: any
           for: 00:00:00
@@ -248,8 +255,13 @@
         data:
           volume_level: 0.1
         target:
-          entity_id: media_player.samsung_soundbar
+          entity_id: media_player.samsung_soundbar_hw_q990c
       alias: Conditionally reduce volume
+  variables:
+    source: '{{ trigger.to_state.attributes.source  }}'
+    sound_mode: "{%- if source in ['SmartTube', 'YouTube', 'YouTube Kids', 'Cartoon
+      Network', 'PBS Kids', 'Crunchyroll'] -%}\n  adaptive sound\n{%- elif source
+      in ['Spotify'] -%}\n  surround\n{%- else -%}\n  standard\n{%- endif -%}"
   mode: restart
   max_exceeded: silent
 - id: '1665685997408'

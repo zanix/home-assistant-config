@@ -1,0 +1,26 @@
+---
+# The template integration allows creating entities which derive their values
+# from other data. This is done by specifying templates for properties of an
+# entity, like the name or the state.
+#
+# https://www.home-assistant.io/integrations/template/
+#
+select:
+  - name: "Samsung Soundbar Sound Mode"
+    availability: '{{ has_value("media_player.samsung_soundbar_hw_q990c") }}'
+    state: |-
+      {%- from "variables.jinja" import sound_modes_samsung %}
+      {%- set sound_mode = state_attr('media_player.samsung_soundbar_hw_q990c', 'sound_mode') | default('off', true) -%}
+      {{ sound_modes_samsung.get(sound_mode, 'off') }}
+    options: |-
+      {%- from "variables.jinja" import sound_modes_samsung %}
+      {{ sound_modes_samsung.values() | list }}
+    select_option:
+      - action: media_player.select_sound_mode
+        target:
+          entity_id: media_player.samsung_soundbar_hw_q990c
+        data:
+          sound_mode: |-
+            {%- from "util.jinja" import dict_flip %}
+            {%- from "variables.jinja" import sound_modes_samsung %}
+            {{ (dict_flip(sound_modes_samsung) | from_json).get(option, 'standard') }}

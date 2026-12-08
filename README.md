@@ -299,7 +299,7 @@ The Z-Wave integration allows you to control a Z-Wave network via the [Z-Wave JS
 
 </details>
 
-<details><summary>31 Custom Integrations</summary>
+<details><summary>32 Custom Integrations</summary>
 
 ### [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) [v1.32.0]
 
@@ -412,6 +412,12 @@ Authors: [@FutureTense](https://github.com/FutureTense), [@firstof9](https://git
 A Home Assistant HACS integration that supports Kia Connect(Uvo) and Hyundai Bluelink. The integration supports the EU, Canada and the USA.
 
 Authors: [@fuatakgun](https://github.com/fuatakgun).
+
+### [Localthings](https://github.com/mbillow/localthings) [v0.41.0]
+
+Control your Samsung appliances from Home Assistant over your home network, with no cloud account.
+
+Authors: [@mbillow](https://github.com/mbillow).
 
 ### [Mail And Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages) [v0.6.11]
 
