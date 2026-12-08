@@ -299,13 +299,19 @@ The Z-Wave integration allows you to control a Z-Wave network via the [Z-Wave JS
 
 </details>
 
-<details><summary>32 Custom Integrations</summary>
+<details><summary>33 Custom Integrations</summary>
 
 ### [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) [v1.32.0]
 
 Adaptive Lighting custom component for Home Assistant
 
 Authors: [@basnijholt](https://github.com/basnijholt), [@RubenKelevra](https://github.com/RubenKelevra), [@th3w1zard1](https://github.com/th3w1zard1), [@protyposis](https://github.com/protyposis).
+
+### [Apollo Mmwave Dashboard](https://github.com/ApolloAutomation/apollo-mmwave-main) [v2.6.0]
+
+Apollo mmWave tuning dashboard for Home Assistant (HACS integration)
+
+Authors: [@ApolloAutomation](https://github.com/ApolloAutomation), [@WestwardWinds](https://github.com/WestwardWinds).
 
 ### [Bambu Lab](https://github.com/greghesp/ha-bambulab) [v2.4.1]
 
