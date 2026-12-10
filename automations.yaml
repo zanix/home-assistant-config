@@ -3019,33 +3019,46 @@
           - light.outside_side
   mode: single
 - id: '1728622562146'
-  alias: "\U0001F4A1 School Departure Light Indicator"
-  description: Changes some light colors when it's time to go school.
+  alias: "\U0001F4A1 School Departure Notification"
+  description: Send notificaitons and change lights when it's time to go school.
   triggers:
   - at: 07:15:00
     trigger: time
     id: notice
-  - at: 07:20:00
+  - at: 07:18:00
     trigger: time
     id: warn
   - trigger: time
-    at: 07:25:00
+    at: 07:22:00
     id: leave
+  - trigger: time
+    at: 07:30:00
+    id: reset
+  - trigger: garage_door.closed
+    target:
+      entity_id: cover.garage_door
+    options:
+      for: 00:00:00
+    id: reset
   conditions:
-  - condition: state
-    entity_id: cover.garage_door
-    state: closed
-    enabled: false
   - condition: state
     entity_id: binary_sensor.workday_sensor
     state: 'on'
   actions:
+  - variables:
+      icon: local/icons/bus-school.png
+      color: '#FFED35'
+      tag: school-notification
+      icon_mdi: mdi:bus-school
   - choose:
     - conditions:
       - condition: trigger
         id:
         - notice
       sequence:
+      - variables:
+          title: School Time
+          message: Time to get ready for school!
       - data:
           rgb_color:
           - 0
@@ -3064,18 +3077,24 @@
       - action: script.notify_quickbars
         metadata: {}
         data:
-          background_transparency: 0.2
-          background_darken: 0.2
-          app_id:
-          - CR2J3HJB
-          title: Time to Go!
-          message: Get ready for school
-          icon: mdi:bus-school
+          title: '{{ title }}'
+          message: '{{ message }}'
+          icon: '{{ icon_mdi  }}'
+          background_color: '{{ color }}'
+      - action: script.notify_speech
+        data:
+          media_player:
+          - media_player.living_room_speaker
+          - media_player.family_room_speaker
+          message: '{{ message }}'
     - conditions:
       - condition: trigger
         id:
         - warn
       sequence:
+      - variables:
+          title: School Time
+          message: Better be ready to go!
       - data:
           rgb_color:
           - 255
@@ -3085,6 +3104,13 @@
         action: light.turn_on
         target:
           entity_id: light.kitchen_island
+      - action: script.notify_quickbars
+        metadata: {}
+        data:
+          title: '{{ title }}'
+          message: '{{ message }}'
+          icon: '{{ icon_mdi  }}'
+          background_color: '{{ color }}'
     - conditions:
       - condition: trigger
         id:
@@ -3098,16 +3124,11 @@
         action: light.turn_on
         target:
           entity_id: light.kitchen_island
-      - wait_for_trigger:
-        - trigger: state
-          entity_id:
-          - cover.garage_door
-          to: closed
-        timeout:
-          hours: 0
-          minutes: 10
-          seconds: 0
-          milliseconds: 0
+    - conditions:
+      - condition: trigger
+        id:
+        - reset
+      sequence:
       - action: light.turn_on
         metadata: {}
         data:
