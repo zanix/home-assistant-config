@@ -460,13 +460,88 @@ remote_toggle:
 room:
   variables:
     color: ''
-    temperature: ''
+    stat_items: []
     chips: []
     chips_top: []
   custom_fields:
     stat: |
       [[[
-        if (variables.temperature) return helpers.localize(states[variables.temperature], undefined, 0, true)
+        const items = variables.stat_items;
+        if (!Array.isArray(items) || items.length === 0) return '';
+
+        const isUnavailable = (s) => !s || s.state === 'unavailable' || s.state === 'unknown';
+
+        const renderIcon = (iconName, color, size = 16) => {
+          if (!iconName) return '';
+          const colorStyle = color ? `color:${color};` : '';
+          return `<ha-icon icon="${iconName}" style="display:inline-flex;align-items:center;justify-content:center;--mdc-icon-size:${size}px;width:${size}px;height:${size}px;${colorStyle}"></ha-icon>`;
+        };
+
+        const parts = items.map((item) => {
+          if (!item) return '';
+          const mode = item.type || 'text';
+          const primaryObj = item.entity ? states[item.entity] : null;
+
+          if (mode === 'icon') {
+            if (Array.isArray(item.rules) && item.rules.length > 0) {
+              for (const rule of item.rules) {
+                const targetId = rule.entity || item.entity;
+                const targetObj = targetId ? states[targetId] : null;
+                if (isUnavailable(targetObj)) continue;
+
+                const matches = !Array.isArray(rule.states) || rule.states.length === 0
+                  ? true
+                  : rule.states.includes(targetObj.state);
+
+                if (matches) {
+                  const iconName = rule.icon || item.icon || targetObj.attributes?.icon;
+                  const color = rule.color || item.color || 'inherit';
+                  return renderIcon(iconName, color, rule.size || item.size || 16);
+                }
+              }
+
+              const fallbackIcon = item.inactive_icon || item.icon || primaryObj?.attributes?.icon;
+              const fallbackColor = item.inactive_color || 'var(--disabled-text-color)';
+              return renderIcon(fallbackIcon, fallbackColor, item.size || 16);
+            }
+
+            if (isUnavailable(primaryObj)) return '';
+
+            const hasWhenFilter = Array.isArray(item.when) && item.when.length > 0;
+            const isActive = !hasWhenFilter || item.when.includes(primaryObj.state);
+
+            const iconName = isActive
+              ? (item.icon || primaryObj.attributes?.icon)
+              : (item.inactive_icon || item.icon || primaryObj.attributes?.icon);
+
+            const color = isActive
+              ? (item.color || 'inherit')
+              : (item.inactive_color || 'var(--disabled-text-color)');
+
+            return renderIcon(iconName, color, item.size || 16);
+          }
+
+          if (isUnavailable(primaryObj)) return '';
+
+          const hasWhenFilter = Array.isArray(item.when) && item.when.length > 0;
+          if (hasWhenFilter && !item.when.includes(primaryObj.state)) return '';
+
+          const textValue = item.format === 'state'
+            ? primaryObj.state
+            : helpers.localize(primaryObj, undefined, 0, true);
+
+          if (textValue === undefined || textValue === null || textValue === '') return '';
+          const colorStyle = item.color ? `color:${item.color};` : '';
+          return `<span style="${colorStyle}">${textValue}</span>`;
+        }).filter(Boolean);
+
+        if (parts.length === 0) return '';
+
+        return `
+          <span style="display:inline-flex;align-items:center;gap:4px;line-height:1;">
+            ${parts.join('')}
+          </span>
+        `;
       ]]]
     chips-top:
       card:
@@ -568,11 +643,6 @@ room:
 person:
   template: room
   show_entity_picture: true
-  custom_fields:
-    stat: |
-      [[[
-        if (entity.state) return helpers.localize(entity)
-      ]]]
   state:
     - value: not_home
       styles:
@@ -614,10 +684,6 @@ vehicle:
       data:
         popup_card_id: '[[[ return variables.path ]]]'
   custom_fields:
-    stat: |
-      [[[
-        if (variables.odometer) return helpers.localize(states[variables.odometer], undefined, 0, true)
-      ]]]
     timer:
       card:
         type: custom:timer-bar-card
