@@ -782,7 +782,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>159 Automations</summary>
+<details><summary>157 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -910,10 +910,8 @@ Material Design 3 Theme for Home Assistant
 - 📦 Packages Delivered
 - 📦 Packages Out for Delivery
 - 📦 Update USPS Mail Camera
-- 📱 MagicMirror Brightness on Lights On/Off
-- 📱 MagicMirror Dim at Sunset
+- 📱 MagicMirror Adaptive Brightness
 - 📱 MagicMirror On/Off Presence
-- 📱 MagicMirror On/Off Schedule
 - 📱 MagicMirror Recover Disconnect
 - 🔒 Door Lock Jammed
 - 🔒 Lock Doors when Away

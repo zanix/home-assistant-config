@@ -55,203 +55,85 @@ mqtt:
       payload_press: "RESTART"
 
 automation:
-  - id: magicmirror_on_off_schedule
-    alias: 📱 MagicMirror On/Off Schedule
-    mode: single
-    triggers:
-      - entity_id: schedule.magicmirror
-        id: "on"
-        to: "on"
-        trigger: state
-      - entity_id: schedule.magicmirror
-        id: "off"
-        to: "off"
-        trigger: state
-      - trigger: state
-        entity_id:
-          - binary_sensor.bed_presence_f56148_bed_occupied_both
-        to: "on"
-        id: off_bed
-        for:
-          hours: 0
-          minutes: 5
-          seconds: 0
-      - trigger: state
-        entity_id:
-          - binary_sensor.bed_presence_f56148_bed_occupied_both
-        to: "off"
-        id: on_bed
-        for:
-          hours: 0
-          minutes: 5
-          seconds: 0
-    conditions: []
-    actions:
-      - choose:
-          - conditions:
-              - condition: trigger
-                id: "on"
-              - condition: state
-                entity_id: group.people
-                state: home
-            sequence:
-              - action: light.turn_on
-                data:
-                  brightness_pct: 100
-                target:
-                  entity_id: light.magicmirror_monitor
-          - conditions:
-              - condition: trigger
-                id: on_bed
-              - condition: state
-                entity_id: group.people
-                state: home
-              - condition: schedule.is_on
-                target:
-                  entity_id: schedule.magicmirror
-                options:
-                  behavior: any
-                  for: "00:00:00"
-            sequence:
-              - action: light.turn_on
-                data:
-                  brightness_pct: 100
-                target:
-                  entity_id: light.magicmirror_monitor
-          - conditions:
-              - condition: trigger
-                id:
-                  - "off"
-                  - off_bed
-            sequence:
-              - action: light.turn_off
-                target:
-                  entity_id: light.magicmirror_monitor
-                data: {}
-
-  - id: magicmirror_brightness_on_lights_on_off
-    alias: 📱 MagicMirror Brightness on Lights On/Off
+  - id: magicmirror_adaptive_brightness
+    alias: 📱 MagicMirror Adaptive Brightness
+    description: Sets MagicMirror brightness to 50% at night when surrounding lights are off/dim, and 100% otherwise.
     mode: restart
     triggers:
-      - entity_id: light.kitchen
-        trigger: state
-      - entity_id: light.dining_room
-        trigger: state
-      - entity_id: light.dining_room
+      - trigger: state
+        entity_id: light.magicmirror_monitor
+        from: "off"
+        to: "on"
+      - trigger: sun
+        event: sunset
+      - trigger: sun
+        event: sunrise
+      - trigger: state
+        entity_id: light.kitchen
+      - trigger: state
+        entity_id: light.dining_room
+      - trigger: numeric_state
+        entity_id: light.dining_room
         attribute: brightness
         above: 45
-        trigger: numeric_state
-      - entity_id: light.dining_room
+      - trigger: numeric_state
+        entity_id: light.dining_room
         attribute: brightness
-        below: 45
-        trigger: numeric_state
+        below: 46
     conditions:
       - condition: state
-        entity_id: group.people
-        state: home
-      - condition: state
-        entity_id: schedule.magicmirror
+        entity_id: light.magicmirror_monitor
         state: "on"
-      - condition: sun
-        after: sunset
     actions:
       - choose:
           - conditions:
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity_id: light.kitchen
-                    state: "on"
-                  - condition: state
-                    entity_id: light.dining_room
-                    state: "on"
-                  - condition: numeric_state
-                    entity_id: light.dining_room
-                    attribute: brightness
-                    above: 45
-            sequence:
-              - action: light.turn_on
-                data:
-                  brightness_pct: 100
-                target:
-                  entity_id: light.magicmirror_monitor
-          - conditions:
+              - condition: sun
+                after: sunset
+                before: sunrise
               - condition: state
                 entity_id: light.kitchen
                 state: "off"
-              - or:
+              - condition: or
+                conditions:
                   - condition: state
                     entity_id: light.dining_room
                     state: "off"
                   - condition: numeric_state
                     entity_id: light.dining_room
                     attribute: brightness
-                    below: 45
+                    below: 46
             sequence:
               - action: light.turn_on
-                data:
-                  brightness_pct: 50
                 target:
                   entity_id: light.magicmirror_monitor
-
-  - id: magicmirror_dim_at_sunset
-    alias: 📱 MagicMirror Dim at Sunset
-    mode: single
-    triggers:
-      - event: sunset
-        trigger: sun
-    conditions:
-      - condition: state
-        entity_id: group.people
-        state: home
-      - condition: state
-        entity_id: light.kitchen
-        state: "off"
-      - or:
-          - condition: state
-            entity_id: light.dining_room
-            state: "off"
-          - condition: numeric_state
-            entity_id: light.dining_room
-            attribute: brightness
-            below: 45
-      - condition: state
-        entity_id: schedule.magicmirror
-        state: "on"
-    actions:
-      - action: light.turn_on
-        target:
-          entity_id: light.magicmirror_monitor
-        data:
-          brightness_pct: 50
+                data:
+                  brightness_pct: 50
+        default:
+          - action: light.turn_on
+            target:
+              entity_id: light.magicmirror_monitor
+            data:
+              brightness_pct: 100
 
   - id: magicmirror_on_off_presence
     alias: 📱 MagicMirror On/Off Presence
     mode: single
     triggers:
-      - entity_id: group.people
-        id: away
-        to: not_home
-        from: home
-        for:
-          hours: 0
-          minutes: 5
-          seconds: 0
-        trigger: state
-      - entity_id: group.people
-        id: home
-        from: not_home
-        to: home
-        trigger: state
-    conditions:
-      - condition: state
-        entity_id: schedule.magicmirror
-        state: "on"
+      - trigger: state
+        entity_id: binary_sensor.great_room_presence
+        to: 'on'
+        id: detected
+      - trigger: state
+        entity_id: binary_sensor.great_room_presence
+        to: 'off'
+        for: '00:05:00'
+        id: cleared
+    conditions: []
     actions:
       - choose:
           - conditions:
               - condition: trigger
-                id: home
+                id: detected
             sequence:
               - action: light.turn_on
                 target:
@@ -259,7 +141,7 @@ automation:
                 data: {}
           - conditions:
               - condition: trigger
-                id: away
+                id: cleared
             sequence:
               - action: light.turn_off
                 target:
@@ -282,42 +164,27 @@ automation:
     conditions: []
     actions:
       - action: switch.turn_off
-        metadata: {}
         target:
           entity_id: switch.magicmirror_power
-        data: {}
       - delay:
-          hours: 0
-          minutes: 0
           seconds: 30
-          milliseconds: 0
       - action: switch.turn_on
-        metadata: {}
         target:
           entity_id: switch.magicmirror_power
-        data: {}
       - wait_for_trigger:
-          - trigger: light.turned_on
-            target:
-              entity_id: light.magicmirror_monitor
-            options:
-              behavior: each
-              for: '00:00:00'
-        continue_on_timeout: true
+          - trigger: state
+            entity_id: light.magicmirror_monitor
+            to: 'on'
         timeout:
-          hours: 0
           minutes: 30
-          seconds: 0
-          milliseconds: 0
+        continue_on_timeout: false
       - if:
-          - condition: schedule.is_off
-            target:
-              entity_id: schedule.magicmirror
-            options:
-              for: '00:00:00'
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: binary_sensor.great_room_presence
+                state: 'on'
         then:
           - action: light.turn_off
-            metadata: {}
             target:
               entity_id: light.magicmirror_monitor
-            data: {}
