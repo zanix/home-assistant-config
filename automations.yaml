@@ -1150,17 +1150,17 @@
   description: Disables an integration during a specified time period and re-enables
     it afterwards
   triggers:
-  - at: 02:00:00
-    id: enable_time
-    trigger: time
-  - at: '22:00:00'
+  - at: '23:00:00'
     id: disable_time
+    trigger: time
+  - at: 01:50:00
+    id: enable_time
     trigger: time
   conditions:
   - condition: template
-    value_template: '{% set start_date = ''2026-02-12'' %}
+    value_template: '{% set start_date = ''2026-12-09'' %}
 
-      {% set end_date = ''2026-02-13'' %}
+      {% set end_date = ''2026-12-10'' %}
 
       {{ start_date <= now().strftime(''%Y-%m-%d'') <= end_date }}
 
@@ -1178,12 +1178,6 @@
           message: Integration has been disabled
           title: Integration Disabled
         action: notify.persistent_notification
-      - action: automation.turn_off
-        metadata: {}
-        target:
-          entity_id: automation.disable_integration_during_time
-        data:
-          stop_actions: true
     - conditions:
       - condition: trigger
         id: enable_time
@@ -1195,6 +1189,12 @@
           message: Integration has been enabled
           title: Integration Enabled
         action: notify.persistent_notification
+      - action: automation.turn_off
+        metadata: {}
+        target:
+          entity_id: automation.disable_integration_during_time
+        data:
+          stop_actions: true
 - id: '1665696511584'
   alias: ⚙️ Disk Space Low
   description: Sends a notification when the Disk space is low
@@ -1460,16 +1460,11 @@
     trigger: homeassistant
   conditions: []
   actions:
-  - data:
-      message: Startup automation starting...
-    action: browser_mod.notification
-  - delay:
-      seconds: 60
   - parallel:
-    - metadata: {}
+    - action: hassio.app_restart
+      metadata: {}
       data:
-        addon: 45df7312_zigbee2mqtt
-      action: hassio.addon_restart
+        app: 45df7312_zigbee2mqtt
       enabled: false
     - data: {}
       target:
@@ -1477,14 +1472,11 @@
         - input_boolean.washer_status
         - input_boolean.dryer_status
       action: input_boolean.turn_off
-  - data: {}
-    target:
-      device_id:
-      - d54e33f71c95fd9ed964e58b9a488b0b
-      - 49d046eb766685131c0c5deb9f0d2250
-    action: homeassistant.reload_config_entry
   - delay:
-      seconds: 30
+      hours: 0
+      minutes: 0
+      seconds: 10
+      milliseconds: 0
   - data:
       entity:
       - media_player.ardena
@@ -1499,9 +1491,6 @@
       group: System
       tag: startup
   - parallel:
-    - data:
-        message: '{{ message }}'
-      action: browser_mod.notification
     - data:
         send_to: joshua
         title: '{{ title }}'
@@ -3524,7 +3513,10 @@
     - sensor.ascent_range
     below: 31
     trigger: numeric_state
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: "{{ not trigger.from_state in ['unknown', 'unavailable', none]\n
+      \  and not trigger.from_state.state in ['unknown', 'unavailable', none] }}"
   actions:
   - variables:
       title: Ascent Fuel Low
@@ -4806,7 +4798,10 @@
     entity_id:
     - sensor.kona_fuel_driving_range
     below: 31
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: "{{ not trigger.from_state in ['unknown', 'unavailable', none]\n
+      \  and not trigger.from_state.state in ['unknown', 'unavailable', none] }}"
   actions:
   - variables:
       title: Kona Fuel Low
@@ -6084,7 +6079,7 @@
           action: light.toggle
 - id: '1739377887654'
   alias: "\U0001F4CB [Sensor Light] Basement Hallway"
-  description: ''
+  description: Control the Basement Hallway lights based on a motion sensor
   use_blueprint:
     path: Blackshome/sensor-light.yaml
     input:
@@ -6094,18 +6089,19 @@
         entity_id: light.basement_hallway
       include_night_lights: night_lights_enabled
       night_lights_conditions:
-      - sun_enabled
+      - time_enabled
       night_lights:
         entity_id: light.basement_hallway
       include_night_light_control:
       - use_brightness
       - use_transition
+      - if_lights_are_on_adjust_when_crossing_over
       include_light_control:
       - use_brightness
-      night_light_transition_on: 1
-      night_light_transition_off: 2
       time_delay: 3
       night_time_delay: 3
+      night_lights_after_time: '21:00:00'
+      night_lights_before_time: 06:30:00
 - id: '1767724933503'
   alias: "\U0001F4CD Itinerary Tracker Notification"
   description: ''
@@ -9021,3 +9017,46 @@
         target:
           entity_id: light.outside_back
         data: {}
+- id: '1797141388168'
+  alias: ⏯ Living Room Sound Night Mode
+  description: Changes the soundbar night mode based on bed presence with 5-minute
+    delay
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.bed_presence_f56148_bed_occupied_either
+    to: 'on'
+    id: 'on'
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  - trigger: state
+    entity_id:
+    - binary_sensor.bed_presence_f56148_bed_occupied_either
+    to: 'off'
+    id: 'off'
+    for:
+      minutes: 5
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.samsung_soundbar_hw_q990c_night_mode
+        data: {}
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        target:
+          entity_id: switch.samsung_soundbar_hw_q990c_night_mode
+        data: {}
+  mode: restart
