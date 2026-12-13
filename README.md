@@ -782,7 +782,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>157 Automations</summary>
+<details><summary>158 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -791,6 +791,7 @@ Material Design 3 Theme for Home Assistant
 - ⏯ Living Room Media Off
 - ⏯ Living Room Media State at Night 🚫
 - ⏯ Living Room Sound Mode
+- ⏯ Living Room Sound Night Mode
 - ⏯ Main Bedroom Media Off
 - ⏯ PS4 Harmony Activity
 - ☑️ Cat Feeder Filled
