@@ -776,7 +776,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>158 Automations</summary>
+<details><summary>159 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -831,7 +831,7 @@ Material Design 3 Theme for Home Assistant
 - 🍽️ Oven is Preheated
 - 🍽️ Oven Kitchen Timer
 - 🍽️ Oven Kitchen Timer Completed
-- 🎄 XMas Lights On/Off 🚫
+- 🎄 XMas Lights On/Off
 - 🎄 XMas Tree On/Off
 - 🏢 Joshua Office Mode
 - 🐱 Cat Feeder Empty Notification
@@ -843,6 +843,7 @@ Material Design 3 Theme for Home Assistant
 - 💡 Front Lights off at Sunrise
 - 💡 Front Lights on at Sunset
 - 💡 Living Room Lamps on/off
+- 💡 Nighttime Living Room and Kitchen Lights (mmWave + Timer)
 - 💡 Outside Lights Off Daytime
 - 💡 School Departure Notification
 - 💡 Turn Lights On when Arrive

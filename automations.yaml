@@ -9134,6 +9134,11 @@
     event_data:
       entity_id: timer.kitchen_mmwave_light
     id: kt_timer_done
+  - trigger: state
+    entity_id: schedule.nighttime_lights
+    from: 'on'
+    to: 'off'
+    id: schedule_ended
   conditions:
   - condition: state
     entity_id: sun.sun
@@ -9146,6 +9151,9 @@
     - conditions:
       - condition: trigger
         id: lr_presence_on
+      - condition: state
+        entity_id: schedule.nighttime_lights
+        state: 'on'
       sequence:
       - if:
         - condition: state
@@ -9162,7 +9170,7 @@
         target:
           entity_id: light.living_room_floor_lamp
         data:
-          brightness: 40
+          brightness: 30
           color_temp_kelvin: 2200
           transition: 2
       note: 'Living room presence detected: start timer and set dim/warm.'
@@ -9191,6 +9199,9 @@
     - conditions:
       - condition: trigger
         id: kt_presence_on
+      - condition: state
+        entity_id: schedule.nighttime_lights
+        state: 'on'
       sequence:
       - if:
         - condition: state
@@ -9207,7 +9218,7 @@
         target:
           entity_id: light.kitchen_island
         data:
-          brightness: 45
+          brightness: 40
           color_temp_kelvin: 2200
           transition: 2
       note: 'Kitchen presence detected: start timer and set dim/warm.'
@@ -9233,4 +9244,39 @@
         data:
           transition: 3
       note: Turn off kitchen island light when the timer finishes.
+    - conditions:
+      - condition: trigger
+        id: schedule_ended
+      sequence:
+      - action: timer.cancel
+        metadata: {}
+        target:
+          entity_id:
+          - timer.living_room_mmwave_light
+          - timer.kitchen_mmwave_light
+        data: {}
+      - alias: Store lights that were already off before full scene
+        variables:
+          lr_was_on: '{{ is_state(''light.living_room_floor_lamp'', ''on'') }}'
+          kt_was_on: '{{ is_state(''light.kitchen_island'', ''on'') }}'
+      - action: scene.turn_on
+        target:
+          entity_id: scene.nighttime_lights_full
+      - if:
+        - condition: template
+          value_template: '{{ not lr_was_on }}'
+        then:
+        - action: light.turn_off
+          target:
+            entity_id: light.living_room_floor_lamp
+      - if:
+        - condition: template
+          value_template: '{{ not kt_was_on }}'
+        then:
+        - action: light.turn_off
+          target:
+            entity_id: light.kitchen_island
+      note: 'At schedule end: cancel timers, apply full scene, and keep any light
+        off if it was already off (note: evaluate lr_was_on/kt_was_on before scene.turn_on
+        if scene.nighttime_lights_full forces lights on).'
   mode: parallel
