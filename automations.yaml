@@ -782,7 +782,7 @@
   - data:
       title: '{{ title }}'
       message: '{{ message }}'
-      icon: '{{ icon_mdi }}'
+      icon: '{{ mdi_icon }}'
       background_color: '{{ color }}'
     action: script.notify_quickbars
 - id: '1665681550417'
@@ -1673,8 +1673,8 @@
   conditions:
   - condition: template
     value_template: '{{ not trigger.from_state.state in [''unknown'', ''unavailable'',
-      none, null] and not trigger.to_state.state in [''unknown'', ''unavailable'',
-      none, null] }}'
+      none] and not trigger.to_state.state in [''unknown'', ''unavailable'', none]
+      }}'
   actions:
   - variables:
       season: '{{ iif(is_state(''binary_sensor.tariff_summer'', ''on''), ''summer'',
@@ -1902,7 +1902,7 @@
   conditions:
   - condition: template
     value_template: '{{ not trigger.from_state.state in ["unknown", "unavailable",
-      null] and not trigger.to_state.state in ["unknown", "unavailable", null] }}'
+      none] and not trigger.to_state.state in ["unknown", "unavailable", none] }}'
   actions:
   - variables:
       title: Network
@@ -2145,7 +2145,7 @@
     - data:
         title: '{{ title }}'
         message: '{{ message }}'
-        icon: '{{ icon_mdi }}'
+        icon: '{{ mdi_icon }}'
         background_color: '{{ color }}'
       action: script.notify_quickbars
     alias: Send a notification to each device
@@ -2435,10 +2435,9 @@
     options:
       offset:
         hours: 0
-        minutes: 20
+        minutes: -20
         seconds: 0
         days: 0
-      offset_type: before
     id: 'on'
   - at: input_datetime.xmas_lights_off
     id: 'off'
@@ -2453,20 +2452,32 @@
       - condition: trigger
         id: 'on'
       sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.tasmota
+        data: {}
       - action: light.turn_on
         metadata: {}
         target:
           entity_id: light.outside_eve
         data: {}
+        enabled: false
     - conditions:
       - condition: trigger
         id: 'off'
       sequence:
+      - action: switch.turn_off
+        metadata: {}
+        target:
+          entity_id: switch.tasmota
+        data: {}
       - action: light.turn_off
         metadata: {}
         target:
           entity_id: light.outside_eve
         data: {}
+        enabled: false
   mode: single
 - id: '1665697781484'
   alias: "\U0001F384 XMas Tree On/Off"
@@ -3046,6 +3057,13 @@
       - variables:
           title: School Time
           message: Time to get ready for school!
+      - action: light.turn_on
+        metadata: {}
+        target:
+          entity_id: light.kitchen_island
+        data:
+          color_temp_kelvin: 4300
+          brightness_pct: 100
       - data:
           rgb_color:
           - 0
@@ -3054,7 +3072,8 @@
           brightness_pct: 100
         action: light.turn_on
         target:
-          entity_id: light.kitchen_island
+          entity_id:
+          - light.kitchen_island
       - action: light.turn_on
         metadata: {}
         target:
@@ -9060,3 +9079,140 @@
           entity_id: switch.samsung_soundbar_hw_q990c_night_mode
         data: {}
   mode: restart
+- id: '1797190798308'
+  alias: "\U0001F4A1 Nighttime Living Room and Kitchen Lights (mmWave + Timer)"
+  description: Dim/warm lights on night mmWave presence, start timer when presence
+    clears, and restore settings only if the light is on.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.apollo_msr_2_f00a90_radar_target
+    from: 'off'
+    to: 'on'
+    id: lr_presence_on
+  - trigger: state
+    entity_id: binary_sensor.apollo_msr_2_f00a90_radar_target
+    from: 'on'
+    to: 'off'
+    for: 00:01:00
+    id: lr_presence_off
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.living_room_mmwave_light
+    id: lr_timer_done
+  - trigger: state
+    entity_id: binary_sensor.apollo_mtr_1_kitchen_ld2450_presence
+    from: 'off'
+    to: 'on'
+    id: kt_presence_on
+  - trigger: state
+    entity_id: binary_sensor.apollo_mtr_1_kitchen_ld2450_presence
+    from: 'on'
+    to: 'off'
+    for: 00:01:00
+    id: kt_presence_off
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.kitchen_mmwave_light
+    id: kt_timer_done
+  conditions:
+  - condition: state
+    entity_id: sun.sun
+    state: below_horizon
+  - condition: time
+    after: '21:00:00'
+    before: 06:00:00
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: lr_presence_on
+      sequence:
+      - if:
+        - condition: state
+          entity_id: timer.living_room_mmwave_light
+          state:
+          - active
+        then:
+        - action: timer.cancel
+          metadata: {}
+          target:
+            entity_id: timer.living_room_mmwave_light
+          data: {}
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_floor_lamp
+        data:
+          brightness: 40
+          color_temp_kelvin: 2200
+          transition: 2
+      note: 'Living room presence detected: start timer and set dim/warm.'
+    - conditions:
+      - condition: trigger
+        id: lr_presence_off
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.living_room_mmwave_light
+      note: Start living room countdown timer after presence stays off for 1 minute.
+    - conditions:
+      - condition: trigger
+        id: lr_timer_done
+      - condition: state
+        entity_id: light.living_room_floor_lamp
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        metadata: {}
+        target:
+          entity_id: light.living_room_floor_lamp
+        data:
+          transition: 3
+      note: Turn off living room lamp when the timer finishes.
+    - conditions:
+      - condition: trigger
+        id: kt_presence_on
+      sequence:
+      - if:
+        - condition: state
+          entity_id: timer.kitchen_mmwave_light
+          state:
+          - active
+        then:
+        - action: timer.cancel
+          metadata: {}
+          target:
+            entity_id: timer.kitchen_mmwave_light
+          data: {}
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_island
+        data:
+          brightness: 45
+          color_temp_kelvin: 2200
+          transition: 2
+      note: 'Kitchen presence detected: start timer and set dim/warm.'
+    - conditions:
+      - condition: trigger
+        id: kt_presence_off
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.kitchen_mmwave_light
+      note: Start kitchen countdown timer after presence stays off for 1 minute.
+    - conditions:
+      - condition: trigger
+        id: kt_timer_done
+      - condition: state
+        entity_id: light.kitchen_island
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        metadata: {}
+        target:
+          entity_id: light.kitchen_island
+        data:
+          transition: 3
+      note: Turn off kitchen island light when the timer finishes.
+  mode: parallel
