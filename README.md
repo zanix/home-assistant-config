@@ -491,12 +491,6 @@ Home Assistant custom integration to keep track of missing entities and actions 
 
 Authors: [@dummylabs](https://github.com/dummylabs).
 
-### [Webrtc Camera](https://github.com/AlexxIT/WebRTC) [v3.7.1]
-
-Home Assistant integration and dashboard card for low-latency camera streaming, powered by go2rtc
-
-Authors: [@AlexxIT](https://github.com/AlexxIT).
-
 ---
 
 </details>
