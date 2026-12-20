@@ -15,23 +15,28 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6058 |
-| Sensors        | 2056 |
-| Binary Sensors | 545 |
-| Lights         | 93 |
-| Switches       | 880 |
+| All Entities   | 6104 |
+| Sensors        | 2074 |
+| Binary Sensors | 544 |
+| Lights         | 94 |
+| Switches       | 879 |
 
 ## Add-ons
 
-<details><summary>9 Add-ons</summary>
+<details><summary>14 Add-ons</summary>
 
 - AdGuard Home
 - Advanced SSH & Web Terminal
 - DbStats
 - ESPHome Device Builder
 - Govee to MQTT Bridge
+- InfluxDB2
 - Mosquitto broker
+- Music Assistant
+- Piper
 - Studio Code Server
+- Whisper
+- YT Music PO Token Generator
 - Z-Wave JS UI
 - Zigbee2MQTT
 
@@ -313,7 +318,7 @@ Apollo mmWave tuning dashboard for Home Assistant (HACS integration)
 
 Authors: [@ApolloAutomation](https://github.com/ApolloAutomation), [@WestwardWinds](https://github.com/WestwardWinds).
 
-### [Bambu Lab](https://github.com/greghesp/ha-bambulab) [v3.0.0]
+### [Bambu Lab](https://github.com/greghesp/ha-bambulab) [v3.0.1]
 
 A Home Assistant Integration for Bambu Lab Printers
 
@@ -335,6 +340,12 @@ Bubble Card Tools is a custom integration that handles the Bubble Card backend. 
 
 Authors: [@Clooos](https://github.com/Clooos).
 
+### [Chime Tts](https://github.com/nimroddolev/chime_tts) [v1.3.0]
+
+A custom Home Assistant integration to play combined audio files before and/or after text-to-speech (TTS) messages
+
+Authors: [@nimroddolev](https://github.com/nimroddolev).
+
 ### [Choreops](https://github.com/ccpk1/ChoreOps) [v1.6.0]
 
 ☑️ ChoreOps - A sophisticated household task and routine manager for Home Assistant. Gamify your chores for motivation, or just ensure the trash gets taken out on time.
@@ -347,7 +358,7 @@ Authors: [@ccpk1](https://github.com/ccpk1).
 
 Authors: [@thomasloven](https://github.com/thomasloven).
 
-### [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) [v2.0.3]
+### [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) [v2.0.5]
 
 Home Assistant integration for Dreame robot vacuums with map support
 
@@ -365,7 +376,7 @@ Component to integrate with GasBuddy fuel price tracker.
 
 Authors: [@firstof9](https://github.com/firstof9).
 
-### [Ge Home (Smarthq)](https://github.com/simbaja/ha_gehome) [v2026.8.0]
+### [Ge Home (Smarthq)](https://github.com/simbaja/ha_gehome) [v2026.12.0]
 
 GE Home Appliances (SmartHQ) for Home Assistant
 
@@ -383,7 +394,7 @@ Google Home and Nest speakers: alarms, timers and Bluetooth presence tracking fo
 
 Authors: [@leikoilja](https://github.com/leikoilja), [@DurgNomis-drol](https://github.com/DurgNomis-drol), [@ArnyminerZ](https://github.com/ArnyminerZ), [@KapJI](https://github.com/KapJI).
 
-### [Gui Recorder](https://github.com/martinandersen84/gui-recorder) [v0.8.42]
+### [Gui Recorder](https://github.com/martinandersen84/gui-recorder) [v0.8.43]
 
 Home Assistant custom component: manage recorder config and DB maintenance from a sidebar GUI panel (SQLite only)
 
@@ -401,31 +412,31 @@ Authors: [@fillefilip8](https://github.com/fillefilip8), [@DrR0X-glitch](https:/
 
 Authors: [@bruxy70](https://github.com/bruxy70).
 
-### [Jellyha](https://github.com/zupancicmarko/JellyHA) [v1.8.5]
+### [Jellyha](https://github.com/zupancicmarko/JellyHA) [v1.8.6]
 
 Jellyfin Custom Integration for Home Assistant
 
 Authors: [@zupancicmarko](https://github.com/zupancicmarko).
 
-### [Keymaster](https://github.com/FutureTense/keymaster) [v0.8.1]
+### [Keymaster](https://github.com/FutureTense/keymaster) [v0.8.2]
 
 Home Assistant integration for managing Z-Wave enabled locks
 
 Authors: [@FutureTense](https://github.com/FutureTense), [@firstof9](https://github.com/firstof9), [@raman325](https://github.com/raman325), [@tykeal](https://github.com/tykeal).
 
-### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.2.1]
+### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.3.1]
 
 A Home Assistant HACS integration that supports Kia Connect(Uvo) and Hyundai Bluelink. The integration supports the EU, Canada and the USA.
 
 Authors: [@fuatakgun](https://github.com/fuatakgun).
 
-### [Localthings](https://github.com/mbillow/localthings) [v0.41.0]
+### [Localthings](https://github.com/mbillow/localthings) [v0.42.0]
 
 Control your Samsung appliances from Home Assistant over your home network, with no cloud account.
 
 Authors: [@mbillow](https://github.com/mbillow).
 
-### [Mail And Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages) [v0.6.11]
+### [Mail And Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages) [v0.6.12]
 
 Home Assistant integration providing day of package counts and USPS informed delivery images.
 
@@ -455,7 +466,7 @@ HA Plugin to add support for Proflame2 RF controllers (fireplaces)
 
 Authors: [@jeffgregx2](https://github.com/jeffgregx2).
 
-### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v5.12.0]
+### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v6.1.0]
 
 A scary 👻 powerful toolbox 🧰 for Home Assistant 🏡
 
@@ -473,19 +484,19 @@ Control for Tapo cameras as a Home Assistant component
 
 Authors: [@JurajNyiri](https://github.com/JurajNyiri).
 
-### [Uix](https://github.com/Lint-Free-Technology/uix) [v9.2.1]
+### [Uix](https://github.com/Lint-Free-Technology/uix) [v10.0.0]
 
 💡 UI eXtension 💡 Add CSS styles to (almost) any part of the Home Assistant UI.
 
 Authors: [@Lint-Free-Technology](https://github.com/Lint-Free-Technology).
 
-### [UNRAID](https://github.com/tinkerologie/ha-unraid) [v2026.12.0]
+### [UNRAID](https://github.com/tinkerologie/ha-unraid) [v2026.12.5]
 
 Monitor and control your Unraid server directly from Home Assistant. Track system metrics (CPU, RAM, disk usage), manage VMs and Docker containers, monitor UPS status, and receive real-time alerts. Features automated discovery and an easy-to-use interface for seamless integration with your smart home.
 
 Authors: [@ruaan-deysel](https://github.com/ruaan-deysel).
 
-### [Watchman](https://github.com/dummylabs/thewatchman) [v0.8.4]
+### [Watchman](https://github.com/dummylabs/thewatchman) [v0.8.6]
 
 Home Assistant custom integration to keep track of missing entities and actions in your config files
 
@@ -495,9 +506,9 @@ Authors: [@dummylabs](https://github.com/dummylabs).
 
 </details>
 
-<details><summary>42 Dashboard Plugins</summary>
+<details><summary>43 Dashboard Plugins</summary>
 
-### [Advanced Camera Card](https://github.com/dermotduffy/advanced-camera-card) [v8.2.0]
+### [Advanced Camera Card](https://github.com/dermotduffy/advanced-camera-card) [v8.3.0]
 
 A comprehensive camera card for Home Assistant
 
@@ -521,6 +532,10 @@ Battery state card for Home Assistant
 
 Bubble Card is a minimalist and customizable card collection for Home Assistant, featuring modern pop-ups and an integrated Module Store with over 100 community-made modules.
 
+### [Bubble Card Editor](https://github.com/szsolt/bubble-card-editor-extension) [v0.1.1]
+
+Bubble Card editor extension — run module editor_code and build custom config controls on unmodified Bubble Card
+
 ### [Button Card](https://github.com/custom-cards/button-card) [v7.1.1]
 
 ❇️ Lovelace button-card for home assistant
@@ -541,7 +556,7 @@ Dreame Vacuum Map Card for Home Assistant Integration
 
 Entity progress card for Home Assistant
 
-### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.4.0]
+### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.5.0]
 
 Expander card for HomeAssistant
 
@@ -549,7 +564,7 @@ Expander card for HomeAssistant
 
 🔹 A foldable row for entities card, containing other rows
 
-### [Gasbuddy Card](https://github.com/firstof9/gasbuddy-card) [v1.6.0]
+### [Gasbuddy Card](https://github.com/firstof9/gasbuddy-card) [v1.6.1]
 
 Home Assistant custom Lovelace card for the GasBuddy integration displaying gas prices and EV charging station data.
 
@@ -585,7 +600,7 @@ Hourly weather card for Home Assistant. Visualize upcoming weather conditions as
 
 🔹 Get more control over the placement of lovelace cards.
 
-### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.2]
+### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.3]
 
 Material Design 3 Color Theme Generation and Component Modification for Home Assistant
 
@@ -617,7 +632,7 @@ This is a fully customisable weather card for Home Assistant with a graphical co
 
 Highly customisable Lovelace card to plot interactive graphs. Brings scrolling, zooming, and much more!
 
-### [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus) [v0.6.1]
+### [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus) [v0.6.2]
 
 A power distribution card inspired by the official Energy Distribution card for Home Assistant
 
