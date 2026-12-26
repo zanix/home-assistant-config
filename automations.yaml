@@ -9151,19 +9151,30 @@
     id: kt_timer_done
   - trigger: state
     entity_id: schedule.nighttime_lights
+    from: 'off'
+    to: 'on'
+    id: schedule_started
+  - trigger: state
+    entity_id: schedule.nighttime_lights
     from: 'on'
     to: 'off'
     id: schedule_ended
-  conditions:
-  - condition: state
-    entity_id: sun.sun
-    state: below_horizon
-  - condition: time
-    after: '21:00:00'
-    before: 06:00:00
+  conditions: []
   actions:
   - choose:
-    - conditions:
+    - note: Start countdown timers on schedule start.
+      conditions:
+      - condition: trigger
+        id: schedule_started
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.living_room_mmwave_light
+      - action: timer.start
+        target:
+          entity_id: timer.kitchen_mmwave_light
+    - note: 'Living room presence detected: start timer and set dim/warm.'
+      conditions:
       - condition: trigger
         id: lr_presence_on
       - condition: state
@@ -9188,20 +9199,23 @@
           brightness: 30
           color_temp_kelvin: 2200
           transition: 2
-      note: 'Living room presence detected: start timer and set dim/warm.'
-    - conditions:
+    - note: Start living room countdown timer after presence stays off for 1 minute.
+      conditions:
       - condition: trigger
         id: lr_presence_off
+      - condition: state
+        entity_id: schedule.nighttime_lights
+        state: 'on'
       sequence:
       - action: timer.start
         target:
           entity_id: timer.living_room_mmwave_light
-      note: Start living room countdown timer after presence stays off for 1 minute.
-    - conditions:
+    - note: Turn off living room lamp when the timer finishes.
+      conditions:
       - condition: trigger
         id: lr_timer_done
       - condition: state
-        entity_id: light.living_room_floor_lamp
+        entity_id: schedule.nighttime_lights
         state: 'on'
       sequence:
       - action: light.turn_off
@@ -9210,8 +9224,8 @@
           entity_id: light.living_room_floor_lamp
         data:
           transition: 3
-      note: Turn off living room lamp when the timer finishes.
-    - conditions:
+    - note: 'Kitchen presence detected: start timer and set dim/warm.'
+      conditions:
       - condition: trigger
         id: kt_presence_on
       - condition: state
@@ -9236,20 +9250,23 @@
           brightness: 40
           color_temp_kelvin: 2200
           transition: 2
-      note: 'Kitchen presence detected: start timer and set dim/warm.'
-    - conditions:
+    - note: Start kitchen countdown timer after presence stays off for 1 minute.
+      conditions:
       - condition: trigger
         id: kt_presence_off
+      - condition: state
+        entity_id: schedule.nighttime_lights
+        state: 'on'
       sequence:
       - action: timer.start
         target:
           entity_id: timer.kitchen_mmwave_light
-      note: Start kitchen countdown timer after presence stays off for 1 minute.
-    - conditions:
+    - note: Turn off kitchen island light when the timer finishes.
+      conditions:
       - condition: trigger
         id: kt_timer_done
       - condition: state
-        entity_id: light.kitchen_island
+        entity_id: schedule.nighttime_lights
         state: 'on'
       sequence:
       - action: light.turn_off
@@ -9258,8 +9275,10 @@
           entity_id: light.kitchen_island
         data:
           transition: 3
-      note: Turn off kitchen island light when the timer finishes.
-    - conditions:
+    - note: 'At schedule end: cancel timers, apply full scene, and keep any light
+        off if it was already off (note: evaluate lr_was_on/kt_was_on before scene.turn_on
+        if scene.nighttime_lights_full forces lights on).'
+      conditions:
       - condition: trigger
         id: schedule_ended
       sequence:
@@ -9291,7 +9310,4 @@
         - action: light.turn_off
           target:
             entity_id: light.kitchen_island
-      note: 'At schedule end: cancel timers, apply full scene, and keep any light
-        off if it was already off (note: evaluate lr_was_on/kt_was_on before scene.turn_on
-        if scene.nighttime_lights_full forces lights on).'
   mode: parallel
