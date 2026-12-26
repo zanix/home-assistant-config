@@ -6651,9 +6651,10 @@
       base_url: '{{ state_attr("sensor.hass_config", "external_url") }}'
       stream: lovelace/doorbell-camera
       volume: '{{ iif(is_state("schedule.quiet_hours", "on"), 40, 90) }}'
+      player: media_player.universal_living_room
+      is_playing: '{{ is_state(player, "playing") }}'
       media_location: media-source://media_source/local/sounds/ds9_doorchime.mp3
-      camera_duration: 90
-      duration: 30
+      duration: 90
       actions:
       - action: URI
         title: Snapshot
@@ -6701,7 +6702,8 @@
                     media_location: '{{ media_location }}'
                     volume: '{{ volume }}'
                 action: script.turn_on
-        - data:
+        - action: script.notify_mobile
+          data:
             send_to: parents
             title: '{{ title }}'
             message: '{{ message }}'
@@ -6717,8 +6719,8 @@
             importance: high
             url: '{{ stream }}'
             actions: '{{ actions }}'
-          action: script.notify_mobile
-        - data:
+        - action: script.notify_hass_agent
+          data:
             entity:
             - media_player.nasya
             title: '{{ title }}'
@@ -6728,8 +6730,8 @@
             duration: 20
             importance: high
             actions: '{{ actions }}'
-          action: script.notify_hass_agent
-        - data:
+        - action: script.notify_lnxlink
+          data:
             computer:
             - erebus
             - cartago
@@ -6740,61 +6742,74 @@
             importance: critical
             actions:
             - Stream
-          action: script.notify_lnxlink
-        - data:
+        - action: script.notify_quickbars_camera
+          data:
             camera_entity: '{{ camera }}'
             show_title: true
             position: top_right
             size_mode: preset
             size: large
-            auto_hide: '{{ camera_duration | int }}'
-          action: script.notify_quickbars_camera
-        - data:
-            title: '{{ title }}'
-            message: '{{ ("Playback paused – " if pause_playback and detected else
-              "") ~ message }}'
-            icon: '{{ notification_icon }}'
-            background_color: '{{ color }}'
-            duration: '{{ duration | int }}'
-            interrupt: true
-            tag: '{{ tag }}'
-            action_1_id: '{{ tag }}_continue'
-            action_1_label: Continue watching
-            action_2_id: '{{ tag }}_close'
-            action_2_label: Close Camera
-            action_2_action:
-            - data:
-                camera_entity: '{{ camera }}'
-                show_title: true
-                position: top_right
-                size_mode: preset
-                size: large
-                auto_hide: 1
-              action: script.notify_quickbars_camera
-          action: script.notify_quickbars
+            auto_hide: '{{ duration | int }}'
         - if:
           - condition: state
             entity_id: light.wled_joshua_office_desk
             state: 'on'
           then:
-          - data:
+          - action: number.set_value
+            data:
               value: '180'
             target:
               entity_id: number.wled_joshua_office_desk_speed
-            action: number.set_value
-          - target:
+          - action: light.turn_on
+            target:
               entity_id: light.wled_joshua_office_desk
             data:
               effect: Sunrise
-            action: light.turn_on
           - delay:
               seconds: 5
-          - target:
+          - action: light.turn_on
+            target:
               entity_id: light.wled_joshua_office_desk
             data:
               effect: Solid
-            action: light.turn_on
           alias: Conditionally send Joshua desk notification
+      - if:
+        - condition: template
+          value_template: '{{ is_playing }}'
+        then:
+        - action: media_player.media_pause
+          target:
+            entity_id: '{{ player }}'
+          continue_on_error: true
+          data: {}
+      - action: script.notify_quickbars
+        data:
+          title: '{{ title }}'
+          message: '{{ ("Playback paused – " if is_playing else "") ~ message }}'
+          icon: '{{ notification_icon }}'
+          background_color: '{{ color }}'
+          duration: '{{ duration | int }}'
+          interrupt: true
+          tag: '{{ tag }}'
+          action_1_id: '{{ tag }}_close'
+          action_1_label: Close Camera
+          action_1_action:
+          - action: script.notify_quickbars_camera
+            data:
+              camera_entity: '{{ camera }}'
+              show_title: true
+              position: top_right
+              size_mode: preset
+              size: large
+              auto_hide: 1
+          - if:
+            - condition: template
+              value_template: '{{ is_playing }}'
+            then:
+            - action: media_player.media_play
+              target:
+                entity_id: '{{ player }}'
+              continue_on_error: true
   mode: single
 - id: '1693003933194'
   alias: "\U0001F514 Frigate Doorbell - Event Handler"
