@@ -712,7 +712,7 @@ door_lock_card:
         card_mod:
           style:
             ha-tile-icon$: |
-              {% if int(states("[[battery_entity]]"), 0) <= 50 %}
+              {% if int(states("[[battery_entity]]"), 0) <= 30 %}
               {% from "util.jinja" import battery_color %}
               .container {
                 /* Radial progress bar */
@@ -735,7 +735,7 @@ door_lock_card:
             icon: mdi:lock-smart
             color: grey
             badge_icon: >-
-              {% if int(states("[[lock_battery_entity]]"), 0) <= 50 %} {% from
+              {% if int(states("[[lock_battery_entity]]"), 0) <= 30 %} {% from
               "util.jinja" import battery_icon %} {{
               battery_icon(states(entity)) }} {% endif %}
             badge_color: >-
@@ -1639,21 +1639,28 @@ remote:
         entity: '[[media_entity]]'
         cover_background: true
         card_layout: large
+        hold_action:
+          action: perform-action
+          perform_action: script.find_remote
+          data:
+            media_player: '[[shield_entity]]'
         hide:
           volume_button: true
           previous_button: true
           power_button: true
           next_button: true
         sub_button:
-          - entity: '[[media_entity]]'
-            show_attribute: true
-            attribute: volume_level
-            icon: mdi:volume-high
-            show_background: false
-            visibility:
-              - condition: state
-                entity: '[[media_entity]]'
-                state_not: 'off'
+          main:
+            - entity: '[[media_entity]]'
+              name: Volume
+              icon: mdi:volume-high
+              show_background: false
+              visibility:
+                - condition: state
+                  entity: '[[media_entity]]'
+                  state_not: 'off'
+              state_content: volume_level
+          bottom: []
         modules: []
         styles: |-
           ${card.querySelector('.bubble-name').innerText = [
@@ -2219,6 +2226,38 @@ updates_list_windows:
       href="https://catalog.update.microsoft.com/Search.aspx?q={{
       item.KbArticleIDs[0] }}">KB Article</a>{% endif %} </blockquote> {%
       endfor %}
+window_card:
+  card:
+    type: custom:mushroom-template-card
+    entity: '[[entity]]'
+    primary: '[[name]]'
+    secondary: >-
+      {% from "util.jinja" import nominal_change_history %} {{
+      state_translated(entity) }} ⸱ {{ nominal_change_history(entity) }}
+    icon: '[[icon]]{{ "-open" if is_state(entity, "on") else "-closed" }}'
+    color: '{{ iif(is_state(entity, "on"), "red", "green") }}'
+    features_position: bottom
+    tap_action:
+      action: more-info
+    icon_tap_action:
+      action: fire-dom-event
+      browser_mod:
+        service: browser_mod.more_info
+        data:
+          entity: '[[battery_entity]]'
+    card_mod:
+      style:
+        ha-tile-icon$: |
+          {% if int(states("[[battery_entity]]"), 0) <= 50 %}
+          {% from "util.jinja" import battery_color %}
+          .container {
+            /* Radial progress bar */
+            background:
+              radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
+              conic-gradient(var(--{{ battery_color("[[battery_entity]]") }}-color) {{ states("[[battery_entity]]") }}% 0%, var(--card-background-color) 0% 100%
+            );
+          }
+          {% endif %}
 
 # Locks
 lock_card:
@@ -3273,35 +3312,3 @@ lock_config_card:
           attribute: remaining
         end_time:
           state: true
-window_card:
-  card:
-    type: custom:mushroom-template-card
-    entity: '[[entity]]'
-    primary: '[[name]]'
-    secondary: >-
-      {% from "util.jinja" import nominal_change_history %} {{
-      state_translated(entity) }} ⸱ {{ nominal_change_history(entity) }}
-    icon: '[[icon]]{{ "-open" if is_state(entity, "on") else "-closed" }}'
-    color: '{{ iif(is_state(entity, "on"), "red", "green") }}'
-    features_position: bottom
-    tap_action:
-      action: more-info
-    icon_tap_action:
-      action: fire-dom-event
-      browser_mod:
-        service: browser_mod.more_info
-        data:
-          entity: '[[battery_entity]]'
-    card_mod:
-      style:
-        ha-tile-icon$: |
-          {% if int(states("[[battery_entity]]"), 0) <= 50 %}
-          {% from "util.jinja" import battery_color %}
-          .container {
-            /* Radial progress bar */
-            background:
-              radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-              conic-gradient(var(--{{ battery_color("[[battery_entity]]") }}-color) {{ states("[[battery_entity]]") }}% 0%, var(--card-background-color) 0% 100%
-            );
-          }
-          {% endif %}

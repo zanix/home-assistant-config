@@ -684,11 +684,15 @@ This card provides a user-friendly way to fully control map-based vacuums in Hom
 
 </details>
 
-<details><summary>1 Themes</summary>
+<details><summary>2 Themes</summary>
 
 ### [Material You Theme   A Fully Featured Implementation Of Material Design 3](https://github.com/Nerwyn/material-you-theme) [v5.0.16]
 
 Material Design 3 Theme for Home Assistant
+
+### [Metrology   Metro + Fluent + Windows Themes   By Mmak.Es](https://github.com/Madelena/Metrology-for-Hass) [v3.0-beta.2]
+
+🎨 Give your Home Assistant a modern and clean facelift. 🟥🟧🟩🟦🟪 24 Variations with 2 Styles + 6 Colors (Magenta Red / Orange / Green / Blue / Purple) + 🌞 Light and 🌚 Dark modes included. Based on Metro and Fluent UI Design Systems from Microsoft Windows.
 
 ---
 
