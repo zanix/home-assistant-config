@@ -3,13 +3,13 @@ blueprint:
   description: >
     # 💡 Sensor Light
 
-    **Version: 8.8**
+    **Version: 9.0**
 
 
     Your lighting experience, your way - take control and customize it to perfection! 💡✨
 
 
-    **If you enjoy my blueprints and would like to show your support or simply say thank you, you can [support my work here](https://www.paypal.com/donate/?hosted_button_id=WAZS3QSDTPGA8)** 💙
+    **If you like my blueprints, and would like to show your support or just say thank you?** [Click Here](https://www.paypal.com/donate/?hosted_button_id=WAZS3QSDTPGA8) 🙂
 
 
     <details>
@@ -928,14 +928,14 @@ blueprint:
           name: Start Time
           description: >
             Set the start time.
-          default: 00:00:00
+          default: "00:00:00"
           selector:
             time:
         before_time:
           name: End Time
           description: >
             Set the end time.
-          default: 00:00:00
+          default: "00:00:00"
           selector:
             time:
         weekday_options:
@@ -1101,14 +1101,14 @@ blueprint:
           name: Night Lights - Start Time
           description: >
             Set the start time.
-          default: 00:00:00
+          default: "00:00:00"
           selector:
             time:
         night_lights_before_time:
           name: Night Lights - End Time
           description: >
             Set the end time.
-          default: 00:00:00
+          default: "00:00:00"
           selector:
             time:
         night_lights_sun_elevation:
@@ -1960,7 +1960,6 @@ triggers:
   - trigger: state
     id: "t0"
     entity_id: !input motion_trigger
-    from: "off"
     to: "on"
   - trigger: numeric_state
     id: "t1"
@@ -2440,7 +2439,7 @@ condition:
                   {% if dynamic_lighting_boolean != [] %}
                     {{ is_state(dynamic_lighting_boolean, 'on') }}
                   {% endif %}
-      - condition: and # trigger by HA Restart & check if any lights are on
+      - condition: and # Trigger by HA Restart - Check if any lights are on
         conditions:
           - condition: trigger
             id: 't19'
@@ -2463,7 +2462,7 @@ condition:
                   {% if dynamic_lighting_boolean != [] %}
                     {{ is_state(dynamic_lighting_boolean, 'on') }}
                   {% endif %}
-      - condition: and # trigger by HA Restart & check if any triggers are on
+      - condition: and # Trigger by HA Restart - Check if any triggers are on
         conditions:
           - condition: trigger
             id: 't19'
@@ -2471,7 +2470,7 @@ condition:
             entity_id: !input motion_trigger
             match: any
             state: 'on'
-      - condition: and # trigger by HA Restart & check if by-pass auto off is enabled and any by-passes are on
+      - condition: and # Trigger by HA Restart - Check if by-pass auto off is enabled and any by-passes are on
         conditions:
           - condition: trigger
             id: 't19'
@@ -2490,7 +2489,26 @@ condition:
                 entity_id: !input motion_bypass_lights_stop
                 match: any
                 state: 'on'
-
+      - condition: and # Trigger by HA Restart - Check if any lights or switches are unknown or unavailable
+        conditions:
+          - condition: trigger
+            id: 't19'
+          - condition: or
+            conditions:
+              - condition: template
+                value_template: >-
+                  {{ expand(light_switch.entity_id)
+                    | selectattr('domain', 'in', ['light', 'switch'])
+                    | selectattr('state', 'in', ['unknown', 'unavailable'])
+                    | list | count > 0 }}
+              - condition: template
+                value_template: >-
+                  {{ (include_night_lights == 'night_lights_enabled')
+                    and
+                    (expand(night_lights.entity_id)
+                    | selectattr('domain', 'in', ['light', 'switch'])
+                    | selectattr('state', 'in', ['unknown', 'unavailable'])
+                    | list | count > 0) }}
 # Check Motion Sensor Manual By-pass
   - condition: or
     conditions:
@@ -2621,6 +2639,13 @@ condition:
               {% if night_boolean_scenes_scripts != [] %}
                 {{ is_state(night_boolean_scenes_scripts, 'on') }}
               {% endif %}
+      - condition: and
+        conditions:
+          - condition: trigger
+            id: 't19'
+          - condition: template
+            value_template: >-
+              {{ (include_ambient == 'ambient_enabled') and (states(ambient_light_sensor) in ['unknown', 'unavailable'])}}
       - condition: trigger
         id:
           - 't7_on'
@@ -2698,6 +2723,122 @@ condition:
           - 't8_stop'
 
 actions:
+  - choose:
+      - alias: "Safeguard when HA restarts and lights or switches are unknown or unavailable"
+        conditions:
+          - condition: trigger
+            id: 't19'
+          - condition: or
+            conditions:
+              - condition: template
+                value_template: >-
+                  {{ expand(light_switch.entity_id)
+                    | selectattr('domain', 'in', ['light', 'switch'])
+                    | selectattr('state', 'in', ['unknown', 'unavailable'])
+                    | list | count > 0 }}
+              - condition: template
+                value_template: >-
+                  {{ (include_night_lights == 'night_lights_enabled')
+                    and
+                    (expand(night_lights.entity_id)
+                    | selectattr('domain', 'in', ['light', 'switch'])
+                    | selectattr('state', 'in', ['unknown', 'unavailable'])
+                    | list | count > 0) }}
+        sequence:
+          - alias: "Wait for all lights and switches to come back online"
+            wait_template: >-
+              {{
+                (expand(light_switch.entity_id)
+                | selectattr('domain', 'in', ['light', 'switch'])
+                | selectattr('state', 'in', ['unknown', 'unavailable'])
+                | list | count == 0)
+                and
+                (
+                  include_night_lights != 'night_lights_enabled'
+                  or
+                  (expand(night_lights.entity_id)
+                  | selectattr('domain', 'in', ['light', 'switch'])
+                  | selectattr('state', 'in', ['unknown', 'unavailable'])
+                  | list | count == 0)
+                )
+              }}
+          - choose:
+              - alias: "If any motion trigger is ON then update light and switch variables"
+                conditions:
+                  - condition: state
+                    entity_id: !input motion_trigger
+                    match: any
+                    state: 'on'
+                sequence:
+                  - variables:
+                      light_entities_off: >
+                        {{ expand(light_switch.entity_id)
+                          | selectattr('domain', 'eq', 'light')
+                          | selectattr('state', 'eq', 'off')
+                          | map(attribute='entity_id')
+                          | list }}
+                      switch_entities_off: >
+                        {{ expand(light_switch.entity_id)
+                          | selectattr('domain', 'eq', 'switch')
+                          | selectattr('state', 'eq', 'off')
+                          | map(attribute='entity_id')
+                          | list }}
+                      night_light_entities_off: >-
+                        {% set b = night_lights and night_lights.entity_id %}
+                        {% if b %}
+                          {{ expand(b) | selectattr('domain', 'eq', 'light') | selectattr('state', 'eq', 'off') | map(attribute='entity_id') | list }}
+                        {% else %}
+                          []
+                        {% endif %}
+                      night_switch_entities_off: >-
+                        {% set b = night_lights and night_lights.entity_id %}
+                        {% if b %}
+                          {{ expand(b) | selectattr('domain', 'eq', 'switch') | selectattr('state', 'eq', 'off') | map(attribute='entity_id') | list }}
+                        {% else %}
+                          []
+                        {% endif %}
+              - alias: "Check everything is OFF except motion triggers"
+                conditions:
+                  - condition: template
+                    value_template: >-
+                      {{
+                        (expand(light_switch.entity_id)
+                        | selectattr('domain', 'in', ['light', 'switch'])
+                        | selectattr('state', '==', 'on')
+                        | list | count == 0)
+                        and
+                        (
+                          include_night_lights != 'night_lights_enabled'
+                          or
+                          (expand(night_lights.entity_id)
+                          | selectattr('domain', 'in', ['light', 'switch'])
+                          | selectattr('state', '==', 'on')
+                          | list | count == 0)
+                        )
+                      }}
+                  - condition: template
+                    value_template: >-
+                      {% if boolean_scenes_scripts != [] %}
+                        {{ is_state(boolean_scenes_scripts, 'off') }}
+                      {% else %}
+                        true
+                      {% endif %}
+                  - condition: template
+                    value_template: >-
+                      {% if night_boolean_scenes_scripts != [] %}
+                        {{ is_state(night_boolean_scenes_scripts, 'off') }}
+                      {% else %}
+                        true
+                      {% endif %}
+                  - condition: template
+                    value_template: >-
+                      {% if dynamic_lighting_boolean != [] %}
+                        {{ is_state(dynamic_lighting_boolean, 'off') }}
+                      {% else %}
+                        true
+                      {% endif %}
+                sequence:
+                  - stop: "Stop the automation"
   - choose:
       - alias: "Check if night lights are enabled and within conditions"
         conditions:
@@ -4042,7 +4183,7 @@ actions:
                         data:
                           entity_id: "{{ end_script_entities }}"
                       - stop: "Stop the automation"
-            - alias: "Safe Guard when HA restarts"
+            - alias: "Safeguard when HA restarts"
               conditions:
                 - condition: trigger
                   id: 't19'
@@ -6254,7 +6395,7 @@ actions:
                     data:
                       entity_id: "{{ end_script_entities }}"
                   - stop: "Stop the automation"
-        - alias: "Safe Guard when HA restarts"
+        - alias: "Safeguard when HA restarts"
           conditions:
             - condition: trigger
               id: 't19'
