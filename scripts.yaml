@@ -1188,3 +1188,27 @@ say_piper:
         message: '{{ message | striptags }}'
         options:
           voice: '{{ voice }}'
+send_ui_announcement:
+  alias: Send UI Announcement
+  mode: single
+  sequence:
+  - variables:
+      preset: '{{ states(''input_select.announce_preset'') }}'
+      selected_message: "{% if preset in ['Create One', 'Custom'] %}\n  {{ states('input_text.custom_announcement')
+        | trim }}\n{% else %}\n  {{ preset }}\n{% endif %}\n"
+      speaker_map:
+        input_boolean.announce_family_room: media_player.family_room_speaker
+        input_boolean.announce_living_room: media_player.living_room_speaker
+        input_boolean.announce_joshua_office: media_player.office_speaker
+      targets: "{% set ns = namespace(players=[]) %} {% for s in states.input_boolean\n
+        \   | selectattr('entity_id', 'match', 'input_boolean.announce_.*')\n    |
+        selectattr('state', 'eq', 'on') %}\n  {% set mapped = speaker_map.get(s.entity_id)
+        %}\n  {% if mapped %}\n    {% set ns.players = ns.players + [mapped] %}\n
+        \ {% endif %}\n{% endfor %} {{ ns.players }}\n"
+  - condition: template
+    value_template: '{{ selected_message | length > 0 and targets | count > 0 }}'
+  - action: script.notify_speech
+    data:
+      media_player: '{{ targets }}'
+      message: '{{ selected_message }}'
+      volume: '{{ states(''input_number.announce_volume'') | int(60) }}'

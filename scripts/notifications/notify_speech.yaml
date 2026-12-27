@@ -36,15 +36,27 @@ notify_speech:
               value: google_cloud
             - label: Nabu Casa Cloud
               value: cloud
+    volume:
+      name: Volume
+      description: The announcement volume.
+      example: "50"
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
 
   sequence:
     - alias: Set local variables for reuse in this script.
       variables:
-        # Use a lower volume during quiet hours.
-        volume:
-          media_player.living_room_speaker: '{{ iif(is_state("schedule.quiet_hours", "on"), 30, 60) }}'
-          media_player.family_room_speaker: '{{ iif(is_state("schedule.quiet_hours", "on"), 30, 70) }}'
-          media_player.office_speaker: '{{ iif(is_state("schedule.quiet_hours", "on"), 15, 40) }}'
+        quiet_hours: '{{ is_state("schedule.quiet_hours", "on") }}'
+        requested_volume: '{{ (volume if volume is defined and volume is number else 60) | int }}'
+        # Use a lower volume during quiet hours; otherwise use passed-in volume (default 60).
+        volume_map:
+          media_player.living_room_speaker: '{{ 30 if quiet_hours else requested_volume }}'
+          media_player.family_room_speaker: '{{ 30 if quiet_hours else requested_volume }}'
+          media_player.office_speaker: '{{ 15 if quiet_hours else requested_volume }}'
         # Check for availability.
         available:
           media_player.living_room_speaker: true
@@ -55,24 +67,15 @@ notify_speech:
               and not is_state("binary_sensor.cartago_microphone_used", "on")
               and not is_state("binary_sensor.workstation_microphone_used", "on")
             }}
-        media_player: '{{ media_player | default([]) }}'
         media_player_list: >
-          {% set entities = namespace(names=[]) %}
-          {% if media_player %}
-            {# Convert to a list #}
-            {% if ',' in media_player %}
-              {% set entitynum = media_player.split(',') | count %}
-              {% for i in range(0, entitynum) %}
-                {% set entities.names = entities.names + [media_player.split(',')[i] | string | trim] %}
-              {% endfor %}
-            {% elif media_player[0] | count == 1 %} {# if the first item in the list has only a single character, it can't be a valid entity #}
-              {% set entities.names = entities.names + [media_player | string | trim] %}
-            {% else %}
-              {% set entities.names = media_player %}
-            {% endif %}
+          {% set mp = media_player | default([]) %}
+          {% if mp is string %}
+            {% set raw = mp.split(',') if ',' in mp else [mp] %}
+          {% else %}
+            {% set raw = mp %}
           {% endif %}
-          {{ entities.names | unique | list }}
-        voice: '{{ voice | default("piper") }}'
+          {{ raw | map('string') | map('trim') | reject('eq', '') | unique | list }}
+        voice: '{{ voice | default("piper", true) }}'
     - alias: Only send the message if notifications are enabled.
       condition: state
       entity_id: input_boolean.audio_notifications
@@ -82,7 +85,7 @@ notify_speech:
         sequence:
           - alias: Check the entity is available.
             condition: template
-            value_template: '{{ available[repeat.item] }}'
+            value_template: '{{ available.get(repeat.item, false) }}'
           - alias: Use script.turn_on to play on all devices simultaneously
             action: script.turn_on
             target:
@@ -91,10 +94,5 @@ notify_speech:
               variables:
                 media_player: '{{ repeat.item }}'
                 message: '{{ message }}'
-                volume: >-
-                  {% if repeat.item in volume %}
-                    {{ volume[repeat.item] }}
-                  {% else %}
-                    {{ iif(is_state("schedule.quiet_hours", "on"), 30, 60) }}
-                  {% endif %}
+                volume: '{{ volume_map.get(repeat.item, 30 if quiet_hours else requested_volume) | int }}'
                 voice: '{{ voice }}'
