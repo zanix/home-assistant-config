@@ -15,11 +15,11 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6115 |
-| Sensors        | 2077 |
+| All Entities   | 6136 |
+| Sensors        | 2072 |
 | Binary Sensors | 546 |
 | Lights         | 94 |
-| Switches       | 880 |
+| Switches       | 879 |
 
 ## Add-ons
 
@@ -346,7 +346,7 @@ A Home Assistant integration to provide battery details of devices
 
 Authors: [@andrew-codechimp](https://github.com/andrew-codechimp).
 
-### [Browser Mod](https://github.com/thomasloven/hass-browser_mod) [v3.5.0]
+### [Browser Mod](https://github.com/thomasloven/hass-browser_mod) [v3.6.1]
 
 🔹 A Home Assistant integration to turn your browser into a controllable entity and media player
 
@@ -356,7 +356,7 @@ Bubble Card Tools is a custom integration that handles the Bubble Card backend. 
 
 Authors: [@Clooos](https://github.com/Clooos).
 
-### [Chime Tts](https://github.com/nimroddolev/chime_tts) [v1.3.0]
+### [Chime Tts](https://github.com/nimroddolev/chime_tts) [v1.3.1-beta1]
 
 A custom Home Assistant integration to play combined audio files before and/or after text-to-speech (TTS) messages
 
@@ -428,7 +428,7 @@ Authors: [@fillefilip8](https://github.com/fillefilip8), [@DrR0X-glitch](https:/
 
 Authors: [@bruxy70](https://github.com/bruxy70).
 
-### [Jellyha](https://github.com/zupancicmarko/JellyHA) [v1.8.6]
+### [Jellyha](https://github.com/zupancicmarko/JellyHA) [v1.9.0]
 
 Jellyfin Custom Integration for Home Assistant
 
@@ -440,13 +440,13 @@ Home Assistant integration for managing Z-Wave enabled locks
 
 Authors: [@FutureTense](https://github.com/FutureTense), [@firstof9](https://github.com/firstof9), [@raman325](https://github.com/raman325), [@tykeal](https://github.com/tykeal).
 
-### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.3.1]
+### [Kia Uvo / Hyundai Bluelink](https://github.com/Hyundai-Kia-Connect/kia_uvo) [v4.4.0]
 
 A Home Assistant HACS integration that supports Kia Connect(Uvo) and Hyundai Bluelink. The integration supports the EU, Canada and the USA.
 
 Authors: [@fuatakgun](https://github.com/fuatakgun).
 
-### [Localthings](https://github.com/mbillow/localthings) [v0.42.0]
+### [Localthings](https://github.com/mbillow/localthings) [v0.44.0]
 
 Control your Samsung appliances from Home Assistant over your home network, with no cloud account.
 
@@ -464,7 +464,7 @@ Fill out your Media Player Entity with MQTT Topics
 
 Authors: [@bkbilly](https://github.com/bkbilly).
 
-### [Neakasa Litterbox](https://github.com/roquerodrigo/ha-neakasa-litterbox) [v1.9.0]
+### [Neakasa Litterbox](https://github.com/roquerodrigo/ha-neakasa-litterbox) [v2.1.1]
 
 Home Assistant integration for the Neakasa M1 self-cleaning litter box. Follow the sand level, alerts and each cat's visits and weight, and start cleaning or leveling.
 
@@ -482,7 +482,7 @@ HA Plugin to add support for Proflame2 RF controllers (fireplaces)
 
 Authors: [@jeffgregx2](https://github.com/jeffgregx2).
 
-### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v6.1.0]
+### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v6.2.0]
 
 A scary 👻 powerful toolbox 🧰 for Home Assistant 🏡
 
@@ -494,13 +494,13 @@ MySubaru Connected Services Custom Component for Home Assistant
 
 Authors: [@G-Two](https://github.com/G-Two).
 
-### [Tapo: Cameras Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control) [v7.4.0]
+### [Tapo: Cameras Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control) [v7.4.1]
 
 Control for Tapo cameras as a Home Assistant component
 
 Authors: [@JurajNyiri](https://github.com/JurajNyiri).
 
-### [Uix](https://github.com/Lint-Free-Technology/uix) [v10.0.0]
+### [Uix](https://github.com/Lint-Free-Technology/uix) [v10.1.0]
 
 💡 UI eXtension 💡 Add CSS styles to (almost) any part of the Home Assistant UI.
 
@@ -560,7 +560,7 @@ Bubble Card editor extension — run module editor_code and build custom config 
 
 🔹A collection of tools for other lovelace plugins to use
 
-### [Custom Features For Home Assistant Cards](https://github.com/Nerwyn/custom-card-features) [v4.11.3]
+### [Custom Features For Home Assistant Cards](https://github.com/Nerwyn/custom-card-features) [v4.11.4]
 
 Home Assistant custom features for tile cards and more. Call any action using buttons, dropdowns, inputs, selectors, sliders, spinboxes, and toggles.
 
@@ -572,7 +572,7 @@ Dreame Vacuum Map Card for Home Assistant Integration
 
 Entity progress card for Home Assistant
 
-### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.5.0]
+### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.5.1]
 
 Expander card for HomeAssistant
 
@@ -616,11 +616,11 @@ Hourly weather card for Home Assistant. Visualize upcoming weather conditions as
 
 🔹 Get more control over the placement of lovelace cards.
 
-### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.3]
+### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.5]
 
 Material Design 3 Color Theme Generation and Component Modification for Home Assistant
 
-### [Mini Graph Card](https://github.com/kalkih/mini-graph-card) [v0.13.0]
+### [Mini Graph Card](https://github.com/kalkih/mini-graph-card) [v0.14.1]
 
 Minimalistic graph card for Home Assistant Lovelace UI
 
@@ -628,7 +628,7 @@ Minimalistic graph card for Home Assistant Lovelace UI
 
 Minimalistic media card for Home Assistant Lovelace UI
 
-### [Mushroom](https://github.com/piitaya/lovelace-mushroom) [v5.5.0]
+### [Mushroom](https://github.com/piitaya/lovelace-mushroom) [v5.5.1]
 
 Build a beautiful Home Assistant dashboard easily
 
@@ -688,7 +688,7 @@ Minimalistic uptime card for Home Assistant Lovelace UI
 
 Home Assistant Lovelace Windrose Card
 
-### [Windy Card](https://github.com/timmaurice/lovelace-windy-card) [v1.17.0]
+### [Windy Card](https://github.com/timmaurice/lovelace-windy-card) [v1.17.1]
 
 A Lovelace card that embeds the Windy.com interactive weather map and spot forecast directly into your Home Assistant dashboard.
 
@@ -994,7 +994,7 @@ Readme generated by the [custom readme integration](https://github.com/custom-co
 [home-assistant]: https://home-assistant.io
 
 [ha-version]: https://www.home-assistant.io/blog/categories/release-notes/
-[ha-version-shield]: https://img.shields.io/badge/2026.12.3-555555?style=flat-square&logo=home-assistant
+[ha-version-shield]: https://img.shields.io/badge/2026.12.4-555555?style=flat-square&logo=home-assistant
 
 [github-build-status-shield]: https://img.shields.io/github/actions/workflow/status/zanix/home-assistant-config/home-assistant.yaml?branch=master&style=flat-square&logo=github-actions&logoColor=838B95
 [github-build-status]: https://github.com/zanix/home-assistant-config/actions/workflows/home-assistant.yaml

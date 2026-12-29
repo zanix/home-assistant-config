@@ -1,6 +1,6 @@
 smart_icons:
   name: "Smart Icons"
-  version: "1.11.4"
+  version: "1.12.1"
   creator: "Zsolt"
   link: "https://github.com/Clooos/Bubble-Card/discussions/1750"
 
@@ -28,6 +28,7 @@ smart_icons:
     <li><b>conditions:</b> (HA condition list) and <b>condition_js:</b> gate the whole entry — it applies only while they match, and reverts cleanly when they stop.</li>
     <li><b>state_attribute:</b> <code>hvac_action</code> — this entry's <code>state</code> becomes that attribute: every map/threshold/condition keys on it with plain keys (no JS). The raw state stays on <code>entity.state</code>. On a <code>card</code> target with no <code>card_state*</code> arm set, the state line shows this attribute instead of the native state.</li>
     <li><b>defaults:</b> <code>{icons: {...}, badges: {...}}</code> at module level merges shared options under every entry (entry values win).</li>
+    <li><b>short_time:</b> <code>true</code> at module level makes the card's state line say "4h ago" instead of "4 hours ago". It works with <code>show_last_changed</code> and <code>show_last_updated</code>. A <code>card_state</code> override still wins.</li>
     </ul>
     <br><b>Icon</b><br>
     <ul>
@@ -53,13 +54,14 @@ smart_icons:
     <li><code>label_attribute: current_temperature</code> — value from an attribute (same formatting pipeline)</li>
     <li><code>label: "ETA"</code> — static label next to the value; <code>two_column: true</code> = value-left / dimmed-label-right grid</li>
     <li><code>label_value_color: true</code> — paint the value in the entry's resolved icon colour, so one threshold ramp colours both; the label stays neutral</li>
+    <li>The value is bold by default. Set <code>--smart-icons-value-weight</code>, <code>--smart-icons-value-color</code> or <code>--smart-icons-label-color</code> on <code>.bubble-sub-button</code> in the card's styles to change it</li>
     <li><code>hide: true</code> — hide the sub-button entirely while the entry's conditions match</li>
     </ul>
     <br><b>Card text (target: card)</b><br>
     <ul>
     <li><code>card_name</code> / <code>card_state</code> (+ arms) — replace the card's name and state/subtitle lines; helpers like <code>fmt()</code>/<code>timeAgo()</code>/<code>cond()</code> in the subtitle, no template sensors. A returned array or embedded <code>\n</code> renders multi-line — size the card with Bubble's <code>card_layout: large</code> + <code>rows: N</code> (fractions allowed). Long text scrolls (with <code>scrolling_effect</code>, on by default). Reverts to Bubble's text when conditions stop matching; an override on a hidden state line unhides it.</li>
     <li>Keep <code>show_name</code> / <code>show_state: true</code> for the line you override (their defaults: name yes, state only on <code>button_type: state</code>). Bubble always builds both elements, but <code>show_*</code> is what lays them out and keeps them visible — overriding a line you've set <code>false</code> makes Smart Icons fight Bubble's hiding for no gain. Think of <code>show_*</code> as "let Bubble render this line", the override as "and here's what it says".</li>
-    <li><code>card_state_parts</code> — compose the state line from multiple values, zero JS: each named part pulls a state/attribute from any entity, runs the formatting pipeline and has its own <code>text_color</code> + <code>background_color</code> arm families keyed on the part's RAW value; a background renders the part as an inline chip (<code>auto_contrast</code> keeps chip text readable). Each part's span carries class <code>si-part-NAME</code> for custom CSS.</li>
+    <li><code>card_state_parts</code> — compose the state line from multiple values, zero JS: each named part pulls a state/attribute from any entity, runs the formatting pipeline (<code>format: state</code> = the state as HA displays it; <code>average_hours: 24</code> = the mean over the last day instead of the live value; on a Wh counter, the mean power) and has its own <code>text_color</code> + <code>background_color</code> arm families keyed on the part's RAW value; a background renders the part as an inline chip (<code>auto_contrast</code> keeps chip text readable). Each part's span carries class <code>si-part-NAME</code> for custom CSS.</li>
     <li><code>card_state_format: "{temp}° · H {hum}% — {action}"</code> — f-string layout for the parts (<code>{{</code> <code>}}</code> escape braces, <code>\n</code> = multi-line); omit it and parts join with <code>card_state_separator</code> (default <code>' · '</code>).</li>
     <li><code>text_color</code> (+ arms) — color for the card's name/state lines.</li>
     </ul>
@@ -72,7 +74,7 @@ smart_icons:
     </ul>
     <br><b>Progress (ring on icons, bar or fill on the card / sub-buttons)</b><br>
     <ul>
-    <li><code>progress:</code> 0-100 number, the word <code>timer</code> (live ring from a timer entity), <code>attr:KEY</code> (e.g. <code>attr:brightness</code>), or <code>progress_js</code></li>
+    <li><code>progress:</code> 0-100 number, the word <code>timer</code> (a ring from a timer entity that sweeps smoothly while it runs), <code>attr:KEY</code> (e.g. <code>attr:brightness</code>), or <code>progress_js</code></li>
     <li><code>progress_min</code> / <code>progress_max</code> — map any sensor range onto 0-100 (<code>attr:brightness</code> + <code>progress_max: 255</code>)</li>
     <li>target <code>main_icon</code> / round sub-buttons → conic ring; target <code>card</code> → thin bottom bar, or <code>progress_style: fill</code> = the whole card/sub-button background fills with the percentage</li>
     <li><code>progress_direction: right/left/up/down</code> (fill style; vertical = tank levels); <code>progress_thickness</code> — ring band width / bar height</li>
@@ -82,27 +84,59 @@ smart_icons:
     <ul>
     <li><code>sparkline: true</code> — area chart of the entry's entity along the card bottom (target: card) or as the sub-button background; throttled history fetch, no extra DOM</li>
     <li><code>sparkline_entity</code> — chart a different entity's history</li>
-    <li><code>sparkline_hours</code> (default 24), <code>sparkline_color</code> (any CSS color — theme names and <code>var(--x)</code> are resolved to a concrete hex before the chart is built), <code>sparkline_opacity</code> (default 0.3)</li>
+    <li><code>sparkline_hours</code> (default 24; from 72 the chart reads Home Assistant's hourly statistics, so week and month windows stay fast), <code>sparkline_color</code> (any CSS color — theme names and <code>var(--x)</code> are resolved to a concrete hex before the chart is built), <code>sparkline_opacity</code> (default 0.3)</li>
     <li>Multiple card-level sparklines overlay: every <code>target: card</code> entry with a sparkline adds a layer (one entity + color per entry, later entries on top) — as many curves as you like</li>
     <li><code>sparkline_scale</code> — what the y-range is: <code>own</code> (default) stretches each curve to its own min/max; <code>shared</code> = one joint range across the card's shared curves, so overlaid temps are comparable; <code>fixed</code> = <code>sparkline_min</code> / <code>sparkline_max</code> (0–100 for percentages; out-of-range values flatten against the chart edge, an empty end falls back to the data's own)</li>
     <li><code>sparkline_height</code> — % of the card height the chart band occupies (default 35, 100 = full height), per entry</li>
     <li><code>sparkline_refresh</code> — history re-fetch interval, seconds or a duration string (<code>15m</code>, <code>2h</code>); default auto = one chart bucket (window ÷ 60, at least 5 min)</li>
-    <li><code>sparkline_style</code> — <code>area</code> (default flat fill), <code>gradient</code> (fill fading to transparent at the bottom), <code>line</code> (stroke only; opacity defaults to 0.8)</li>
+    <li><code>sparkline_style</code> — <code>area</code> (default flat fill), <code>gradient</code> (fill fading to transparent at the bottom), <code>line</code> (stroke only; opacity defaults to 0.8), <code>bar</code> (one column per time slot — energy per hour; opacity defaults to 0.5), <code>timeline</code> (on/off bands: coloured wherever the entity was active — on, open, heating, home, a number above 0; for motion, doors, an AC)</li>
+    <li><code>sparkline_color_stops: [[18,'#03a9f4'],[24,'#f44336']]</code> — colour the chart by value, blended between stops (cold blue, hot red); beats <code>sparkline_color</code></li>
+    <li><code>sparkline_dot: true</code> — a dot on the newest value at the right end</li>
+    <li><code>sparkline_extrema: true</code> — dashed lines at the window's min and max, labelled with value and unit</li>
+    <li><code>sparkline_reference</code> — a long-dashed line at a number, an entity's state, or <code>entity_id.attribute</code> (<code>climate.bedroom.temperature</code> = the target temperature); the range stretches to include it; an attribute of an entity that is off is not drawn</li>
     <li><code>sparkline_smooth: true</code> — smooth curve instead of straight segments</li>
-    <li><code>sparkline_agg</code> — bucket aggregation: <code>mean</code> (default, averages spikes away), <code>max</code> / <code>min</code> (preserve peaks / dips — kettle spikes on a power chart), <code>last</code></li>
+    <li><code>sparkline_agg</code> — bucket aggregation: <code>mean</code> (default, averages spikes away), <code>max</code> / <code>min</code> (preserve peaks / dips — kettle spikes on a power chart), <code>last</code>, <code>sum</code> (one bar per hour, or per day from 72 hours up, of what a total sensor added — kWh per day, rain per day; reads statistics)</li>
     <li>Composes with progress fill: the chart layers on top of the fill</li>
     </ul>
     <br><b>Animation</b><br>
     <ul>
-    <li><code>effect</code> (+ arms) — pulse, glow, rotate, spin, float, zoom, shake, vibrate, flip, blink</li>
+    <li><code>effect</code> (+ arms) — pulse, glow, rotate, spin, float, zoom, shake, vibrate, flip, blink, heartbeat (double beat, then rest), ring (a bell that swings and settles)</li>
     <li><code>effect_speed</code> (+ <code>_js</code>) — speed multiplier; <code>effect_target:</code> <code>container</code> (badges animate along, default) or <code>icon</code></li>
     <li><code>animation</code> / <code>animation_js</code> — raw CSS animation shorthand, define your own <code>@keyframes</code> in the card's styles block (overrides effect)</li>
     <li><code>css</code> / <code>css_js</code> — per-target scoped CSS escape hatch (icon circle / sub-button / whole card)</li>
     </ul>
+    Heartbeat at the rate a sensor reads (one beat cycle per second at speed 1):<br>
+    <code-block><pre>
+    smart_icons:
+      icons:
+        - name: heart
+          target: main_icon
+          entity: sensor.heart_rate
+          effect: heartbeat
+          effect_target: icon
+          effect_speed_js: "state / 60"
+    </pre></code-block>
+    An animation drawn for one icon's shape belongs in your card, not in the list. Write the <code>@keyframes</code> in the card's <code>styles:</code> and name it in <code>animation</code>. Here the rays of <code>mdi:lightbulb-on</code> flicker while the light is on (shape from Airblader's Animated Icons):<br>
+    <code-block><pre>
+    styles: |
+      @keyframes bulb-rays {
+        0%, 100% { clip-path: inset(0 0 0 0); }
+        80% { clip-path: polygon(0% 99%, 20% 55%, 22% 37%, 39% 20%, 61% 21%, 77% 35%, 79% 57%, 99% 100%); }
+      }
+    smart_icons:
+      icons:
+        - name: bulb
+          target: main_icon
+          entity: light.desk
+          icon: mdi:lightbulb-on
+          effect_target: icon
+          animation_js: "state === 'on' ? 'bulb-rays 2s infinite' : null"
+    </pre></code-block>
     <br><b>Freshness and availability</b><br>
     <ul>
     <li><code>stale_after: 600</code> — auto-grey + "stale (23m)" tooltip when <code>last_updated</code> is older than N seconds</li>
     <li><code>unavailable_style: grey</code> — auto-grey + tooltip when the entity is unavailable/unknown/missing (<code>true</code>/<code>grey</code> = preset, or any raw CSS filter)</li>
+    <li><code>tap_feedback: true</code> — after a tap on the target, the icon spins until the entity reports back. Good for a garage door or a cover. <code>tap_feedback_timeout</code> gives up after a while (default 10s)</li>
     <li><code>title</code> / <code>title_js</code> — hover tooltip on icons, sub-buttons and badges</li>
     </ul>
     <br><b>Badges</b><br>
@@ -129,7 +163,8 @@ smart_icons:
     <li><code>between(value, min, max)</code>, <code>above(value, t)</code>, <code>below(value, t)</code>, <code>equals(value, t)</code>, <code>inSet(value, [a, b])</code></li>
     <li><code>gradient(value, min, max, colorA, colorB)</code> or <code>gradient(value, [[15,'red'],...])</code> — color blend; any CSS color (theme names, <code>var(--x)</code>, named, <code>rgb()</code>/<code>hsl()</code>, hex) is resolved to a concrete hex at call time</li>
     <li><code>fmt(value, {decimals, format, multiply, prefix, suffix})</code> — the formatting pipeline, callable</li>
-    <li><code>timeAgo(ts)</code> / <code>timeUntil(ts)</code> — 'now'/'5m'/'3h'/'2d' from e.g. <code>entity.last_changed</code> (live)</li>
+    <li><code>timeAgo(ts)</code> / <code>timeUntil(ts)</code> — 'now'/'45s'/'5m'/'3h'/'2d' from e.g. <code>entity.last_changed</code> (live). 'now' is under 10 seconds</li>
+    <li><code>ago(ts)</code> — the same as a phrase: 'now', '45s ago', '4h ago'</li>
     <li><code>trend(entityId, threshold=0)</code> / <code>delta(entityId)</code> — 'up'/'down'/'flat' and the numeric change vs the previous distinct value (session-scoped)</li>
     <li><code>heldFor(entityId, seconds)</code> — true when the state has been unchanged ≥ N s (anti-flap)</li>
     <li><code>countStates(pattern, state='on')</code> — count entities by state; array or <code>'*'</code> wildcard: <code>countStates('light.kitchen_*')</code></li>
@@ -169,13 +204,44 @@ smart_icons:
           animate_value: true
           icon_color_thresholds: [[0, '#4caf50'], [5, '#ff9800'], [50, '#f44336']]
 
-        # 24h temperature ghost chart along the card's bottom edge.
+        # 24h temperature ghost chart along the card's bottom edge: blue when
+        # cold, red when warm, a dot on the current value, min/max marked.
         - name: history
           target: card
           entity: sensor.living_room_temperature
           sparkline: true
-          sparkline_color: '#03a9f4'
+          sparkline_color_stops: [[18, '#03a9f4'], [21, '#4caf50'], [24, '#f44336']]
           sparkline_opacity: 0.35
+          sparkline_dot: true
+          sparkline_extrema: true
+
+        # Hourly-peak bars filling the whole card (agg: max keeps each slot's peak).
+        - name: daylight
+          target: card
+          entity: sensor.bedroom_illuminance
+          sparkline: true
+          sparkline_style: bar
+          sparkline_agg: max
+          sparkline_height: 100
+          sparkline_color_stops: [[0, '#3f51b5'], [40, '#ffc107'], [100, '#ffeb3b']]
+
+        # Two rooms on one card: shared scale, one line + dot each.
+        - name: bedroom
+          target: card
+          entity: sensor.bedroom_temperature
+          sparkline: true
+          sparkline_style: line
+          sparkline_scale: shared
+          sparkline_color: '#03a9f4'
+          sparkline_dot: true
+        - name: kitchen
+          target: card
+          entity: sensor.kitchen_temperature
+          sparkline: true
+          sparkline_style: line
+          sparkline_scale: shared
+          sparkline_color: '#e91e63'
+          sparkline_dot: true
 
         # Whole-card brightness fill: gradient revealed left-to-right.
         - name: brightness_fill
@@ -353,9 +419,10 @@ smart_icons:
     .bubble-icon-container.has-smart-icon-text .bubble-main-icon {
       display: none !important;
     }
-    /* Same, but for a sub-button rendering text instead of its glyph. */
+    /* Same, but for a sub-button rendering text instead of its glyph. A badge
+       on a text icon keeps its own glyph. */
     .has-smart-icon-text .bubble-sub-button-icon,
-    .has-smart-icon-text ha-icon,
+    .has-smart-icon-text ha-icon:not(.badge-icon),
     .has-smart-icon-text ha-state-icon,
     .has-smart-icon-text ha-attribute-icon {
       display: none !important;
@@ -396,13 +463,16 @@ smart_icons:
        splitLabel. The key is secondary text -- it never changes and is only
        there to say what the number is -- and the value is primary and semibold.
        A ramp may repaint the value via label_value_color; the key stays neutral
-       so the colour means the reading, not the row. */
+       so the colour means the reading, not the row. Weight and colours are
+       variables so a card can set them on .bubble-sub-button and have them
+       inherit down: these spans replaced Bubble's text, which took the card's
+       own font-weight and color. */
     .metric-value {
       text-align: left;
-      font-weight: 600;
-      color: var(--primary-text-color);
+      font-weight: var(--smart-icons-value-weight, 600);
+      color: var(--smart-icons-value-color, var(--primary-text-color));
     }
-    .metric-label { color: var(--secondary-text-color); }
+    .metric-label { color: var(--smart-icons-label-color, var(--secondary-text-color)); }
     .smart-icon-text {
       position: absolute;
       inset: 0;
@@ -421,16 +491,7 @@ smart_icons:
       border-radius: var(--bubble-icon-border-radius, var(--bubble-border-radius, 50%));
     }
 
-    .smart-effect-pulse { animation: smart-pulse 2s infinite ease-in-out; }
-    .smart-effect-rotate { animation: smart-rotate 3s infinite ease-in-out; }
-    .smart-effect-spin { animation: smart-spin 3s linear infinite; }
-    .smart-effect-glow { animation: smart-glow 2s infinite ease-in-out; }
-    .smart-effect-float { animation: smart-float 3s infinite ease-in-out; }
-    .smart-effect-zoom { animation: smart-zoom 1.5s infinite ease-in-out; }
-    .smart-effect-shake { animation: smart-shake 0.8s infinite ease-in-out; }
-    .smart-effect-vibrate { animation: smart-vibrate 0.6s linear infinite; }
-    .smart-effect-flip { animation: smart-flip 2s linear infinite; }
-    .smart-effect-blink { animation: smart-blink 1s infinite step-end; }
+    /* The .smart-effect-* classes are built from SI.EFFECT_TIMING in runtime.js. */
 
     /* Keyframes animate ONE channel each (transform for motion, scale for
        sizing, box-shadow/opacity for glow/blink). Base sizing lives on the
@@ -491,6 +552,25 @@ smart_icons:
       51%, 100% { opacity: 0.3; }
     }
 
+    /* Two quick beats, then a rest: something alive, a heart rate. */
+    @keyframes smart-heartbeat {
+      0%, 40%, 100% { scale: var(--badge-scale, 1); }
+      10%, 30% { scale: calc(var(--badge-scale, 1) * 1.25); }
+      20% { scale: var(--badge-scale, 1); }
+    }
+
+    /* A bell: swings from its top, settles, rests. */
+    @keyframes smart-ring {
+      0%, 60%, 100% { transform: rotate(0deg); transform-origin: 50% 10%; }
+      4% { transform: rotate(30deg); }
+      12% { transform: rotate(-26deg); }
+      20% { transform: rotate(20deg); }
+      28% { transform: rotate(-14deg); }
+      36% { transform: rotate(8deg); }
+      44% { transform: rotate(-4deg); }
+      52% { transform: rotate(2deg); }
+    }
+
     /* One-shot pulse when a displayed value changes (flash_on_change). */
     .smart-flash { animation: smart-flash 0.5s ease-out; }
 
@@ -504,8 +584,8 @@ smart_icons:
         const config = this.config["smart_icons"];
         if (!config) return '';
 
-        if (!window._smartIcons || window._smartIcons.version !== '1.11.4') {
-          const SI = { version: '1.11.4', hass: null };
+        if (!window._smartIcons || window._smartIcons.version !== '1.12.1+9f9cdc05') {
+          const SI = { version: '1.12.1+9f9cdc05', hass: null };
 
           const thresholdCache = new WeakMap();
           SI.helpers = {
@@ -591,15 +671,18 @@ smart_icons:
               if (isNaN(n) || max === min) return to;
               if (!a || !b) return n >= max ? to : from;
               const t = Math.max(0, Math.min(1, (n - min) / (max - min)));
-              return '#' + a.map((av, i) =>
-                Math.round(av + (b[i] - av) * t).toString(16).padStart(2, '0')).join('');
+              const A = SI.toOklab(a), B = SI.toOklab(b);
+              return '#' + SI.fromOklab(A.map((v, i) => v + (B[i] - v) * t))
+                .map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
             },
 
             timeAgo: (ts) => {
               const t = ts instanceof Date ? ts.getTime() : (typeof ts === 'number' ? ts : Date.parse(ts));
               if (isNaN(t)) return '';
+              SI.timeUsed = true;
               const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
-              if (s < 60) return 'now';
+              if (s < 10) return 'now';
+              if (s < 60) return `${s}s`;
               const m = Math.floor(s / 60);
               if (m < 60) return `${m}m`;
               const h = Math.floor(m / 60);
@@ -607,9 +690,15 @@ smart_icons:
               return `${Math.floor(h / 24)}d`;
             },
 
+            ago: (ts) => {
+              const a = SI.helpers.timeAgo(ts);
+              return a && a !== 'now' ? a + ' ago' : a;
+            },
+
             timeUntil: (ts) => {
               const t = ts instanceof Date ? ts.getTime() : (typeof ts === 'number' ? ts : Date.parse(ts));
               if (isNaN(t)) return '';
+              SI.timeUsed = true;
               const s = Math.floor((t - Date.now()) / 1000);
               if (s <= 0) return 'now';
               if (s < 60) return `${s}s`;
@@ -684,8 +773,12 @@ smart_icons:
             shake: '0.8s infinite ease-in-out',
             vibrate: '0.6s linear infinite',
             flip: '2s linear infinite',
-            blink: '1s infinite step-end'
+            blink: '1s infinite step-end',
+            heartbeat: '1s infinite ease-in-out',
+            ring: '2s infinite ease-in-out'
           };
+          SI.EFFECT_CSS = Object.entries(SI.EFFECT_TIMING)
+            .map(([e, t]) => `.smart-effect-${e} { animation: smart-${e} ${t}; }`).join('\n');
           SI.effectAnimation = (effect, speed) => {
             let timing = SI.EFFECT_TIMING[effect] || '2s infinite ease-in-out';
             const s = parseFloat(speed);
@@ -729,14 +822,14 @@ smart_icons:
             return v !== undefined ? v : map['*'];
           };
 
+          SI.stopPairs = (stops) => (Array.isArray(stops) ? stops : [])
+            .map(s => Array.isArray(s) ? s : [parseFloat(s && s.from), s && s.value])
+            .filter(p => !isNaN(parseFloat(p[0])));
           SI.thresholdValue = (stops, value) => {
             if (!Array.isArray(stops) || !stops.length) return undefined;
             const n = parseFloat(value);
             if (isNaN(n)) return undefined;
-            const pairs = stops
-              .map(s => Array.isArray(s) ? s : [parseFloat(s && s.from), s && s.value])
-              .filter(p => !isNaN(parseFloat(p[0])));
-            const sorted = pairs.sort((a, b) => a[0] - b[0]);
+            const sorted = SI.stopPairs(stops).sort((a, b) => a[0] - b[0]);
             let out;
             for (const [min, v] of sorted) { if (n >= min) out = v; else break; }
             return out;
@@ -763,14 +856,61 @@ smart_icons:
             return NaN;
           };
 
-          SI.progressColor = (cfg, resolvedColor, pct) => {
-            const stops = cfg.progress_color_stops;
-            if (Array.isArray(stops) && stops.length) {
-              const pairs = stops
-                .map(s => Array.isArray(s) ? s : [parseFloat(s && s.from), s && s.value])
-                .filter(p => !isNaN(parseFloat(p[0])));
-              if (pairs.length) return SI.helpers.gradient(pct, pairs);
+          SI.timerSweep = (pct, left) => {
+            if (!(left > 0) || pct >= 100) return { pos: `${pct}%`, css: '', keyframes: '' };
+            if (!SI._siP && typeof CSS !== 'undefined' && CSS.registerProperty) {
+              SI._siP = true;
+              try { CSS.registerProperty({ name: '--si-p', syntax: '<percentage>', inherits: false, initialValue: '0%' }); } catch (e) { /* already registered */ }
             }
+            const name = `si-timer-${Math.round(pct * 1000)}`;
+            return {
+              pos: 'var(--si-p)',
+              css: `--si-p: ${pct}%; animation: ${name} ${left.toFixed(2)}s linear forwards;`,
+              keyframes: `@keyframes ${name} { from { --si-p: ${pct}%; } to { --si-p: 100%; } }`
+            };
+          };
+
+          SI.tapIcon = (card, target) => card.querySelector(target === 'main_icon'
+            ? '.bubble-icon' : `.bubble-sub-button-${target.split('_')[1]} .bubble-sub-button-icon`);
+          SI.tapEnd = (card, target) => {
+            const p = card._siTap?.[target];
+            if (!p) return;
+            delete card._siTap[target];
+            clearTimeout(p.timer);
+            const el = SI.tapIcon(card, target);
+            if (el) { el.icon = p.icon; el.classList.remove('smart-effect-spin'); }
+          };
+          SI.tapPending = (card, cfg, entityId) => {
+            (card._siTapCfgs = card._siTapCfgs || {})[cfg.target] = { entityId, timeout: SI.durationS(cfg.tap_feedback_timeout) || 10 };
+            if (!card._siTapL) {
+              card._siTapL = true;
+              card.addEventListener('pointerup', (ev) => {
+                const path = ev.composedPath();
+                const inSub = (sel) => path.some(el => el.classList?.contains(sel));
+                for (const [target, t] of Object.entries(card._siTapCfgs)) {
+                  if (card._siTap?.[target]) continue;
+                  if (target === 'main_icon' ? inSub('bubble-sub-button') : !inSub(`bubble-sub-button-${target.split('_')[1]}`)) continue;
+                  const el = SI.tapIcon(card, target);
+                  if (!el) continue;
+                  (card._siTap = card._siTap || {})[target] = {
+                    lu: SI.hass?.states[t.entityId]?.last_updated, icon: el.icon,
+                    timer: setTimeout(() => SI.tapEnd(card, target), t.timeout * 1000)
+                  };
+                  el.icon = 'mdi:loading';
+                  el.classList.add('smart-effect-spin');
+                }
+              });
+            }
+            const p = card._siTap?.[cfg.target];
+            if (!p) return false;
+            if (SI.hass?.states[entityId]?.last_updated === p.lu) return true;
+            SI.tapEnd(card, cfg.target);
+            return false;
+          };
+
+          SI.progressColor = (cfg, resolvedColor, pct) => {
+            const pairs = SI.stopPairs(cfg.progress_color_stops);
+            if (pairs.length) return SI.helpers.gradient(pct, pairs);
             if (resolvedColor === 'auto') {
               return SI.helpers.gradient(pct, [[0, '#f44336'], [50, '#ff9800'], [100, '#4caf50']]);
             }
@@ -795,26 +935,67 @@ smart_icons:
               : [`linear-gradient(${dir}, ${pc} 0%, ${pc} ${pct}%, ${tc} ${pct}%, ${tc} 100%)`];
           };
 
-          SI.sparkCache = new Map();   // 'entityId|hours|agg' -> {ts, pts, fetching}
-          SI.sparkPoints = (entityId, hours, refreshS, agg) => {
-            const key = entityId + '|' + hours + '|' + (agg || 'mean');
+          SI.sparkCache = new Map();   // SI.sparkKey -> {ts, pts, fetching}
+          SI.sparkPoints = (entityId, hours, refreshS, agg, timeline) => {
+            const key = SI.sparkKey(entityId, hours, agg, timeline);
             let c = SI.sparkCache.get(key);
             const ttl = (refreshS > 0 ? refreshS : Math.max(300, hours * 60)) * 1000;
             if (c && (Date.now() - c.ts < ttl || c.fetching)) return c.pts;
             if (!c) { c = { ts: 0, pts: null, fetching: false }; SI.sparkCache.set(key, c); }
             c.fetching = true;
-            const start = new Date(Date.now() - hours * 3600000).toISOString();
-            const path = `history/period/${start}?filter_entity_id=${entityId}&minimal_response&no_attributes`;
-            Promise.resolve(SI.hassApi?.('GET', path)).then(res => {
-              const raw = (res && res[0]) || [];
-              const vals = raw
-                .map(r => ({ t: Date.parse(r.last_changed || r.last_updated), v: parseFloat(r.state) }))
-                .filter(p => !isNaN(p.t) && !isNaN(p.v));
-              c.pts = SI.sparkBucket(vals, 60, agg);
+            const now = Date.now(), start = new Date(now - hours * 3600000).toISOString();
+            const done = (pts) => {
+              c.pts = pts;
               c.ts = Date.now(); c.fetching = false;
               (c.cbs || []).splice(0).forEach(f => { try { f(); } catch (e) {} });
-            }).catch(() => { c.ts = Date.now(); c.fetching = false; c.cbs = []; });
+            };
+            const history = () => {
+              const path = `history/period/${start}?filter_entity_id=${entityId}&minimal_response&no_attributes`;
+              return Promise.resolve(SI.hassApi?.('GET', path)).then(res => {
+                const vals = ((res && res[0]) || [])
+                  .map(r => ({ t: Date.parse(r.last_changed || r.last_updated),
+                    v: timeline ? +SI.isActive(r.state) : parseFloat(r.state) }))
+                  .filter(p => !isNaN(p.t) && !isNaN(p.v));
+                if (vals.length) vals.push({ t: now, v: vals[vals.length - 1].v });
+                done(SI.sparkBucket(vals, timeline ? 120 : 60, timeline ? 'max' : agg));
+              });
+            };
+            const stats = () => {
+              const sum = agg === 'sum';
+              const field = sum ? 'change' : { max: 'max', min: 'min', last: 'state' }[agg] || 'mean';
+              return Promise.resolve(SI.hassWS?.({ type: 'recorder/statistics_during_period',
+                start_time: start, statistic_ids: [entityId], period: sum && hours >= 72 ? 'day' : 'hour',
+                types: [...new Set([field, 'state'])] })).then(res => {
+                const vals = ((res && res[entityId]) || [])
+                  .map(r => ({ t: +new Date(r.start), v: parseFloat(r[field] ?? (sum ? NaN : r.state)) }))
+                  .filter(p => !isNaN(p.t) && !isNaN(p.v));
+                if (!vals.length) return sum ? done(null) : history();
+                done(sum ? (vals.length > 1 ? vals.map(p => p.v) : null) : SI.sparkBucket(vals, 60, agg));
+              });
+            };
+            (!timeline && (agg === 'sum' || hours >= 72) ? stats() : history())
+              .catch(() => { c.ts = Date.now(); c.fetching = false; c.cbs = []; });
             return c.pts;
+          };
+          SI.meanOf = (entityId, hours) => {
+            const attrs = SI.hass.states[entityId]?.attributes ?? {};
+            const total = /^total/.test(attrs.state_class ?? '');
+            const pts = (SI.sparkPoints(entityId, hours, 0, total ? 'sum' : 'mean', false) || []).filter(v => v !== undefined);
+            if (!pts.length) SI.timeUsed = true;
+            const scale = total ? ({ kWh: 1000, MWh: 1e6 }[attrs.unit_of_measurement] ?? 1) : 1;
+            return pts.length ? scale * pts.reduce((a, b) => a + b, 0) / pts.length : undefined;
+          };
+          SI.sparkKey = (entityId, hours, agg, timeline) =>
+            entityId + '|' + hours + '|' + (agg || 'mean') + (timeline ? '|t' : '');
+          SI.sparkArgs = (cfg, id) => [id, parseFloat(cfg.sparkline_hours) || 24, SI.durationS(cfg.sparkline_refresh),
+            SI.sparkAgg(cfg), cfg.sparkline_style === 'timeline'];
+          SI.sparkFetch = (cfg, id) => SI.sparkPoints(...SI.sparkArgs(cfg, id));
+          SI.sparkEntry = (cfg, id) => { const a = SI.sparkArgs(cfg, id); return SI.sparkCache.get(SI.sparkKey(a[0], a[1], a[3], a[4])); };
+
+          SI.OFF_STATES = ['off', 'closed', 'idle', 'standby', 'paused', 'not_home', 'clear', 'locked', 'unavailable', 'unknown', 'none', 'false', ''];
+          SI.isActive = (state) => {
+            const n = parseFloat(state);
+            return isNaN(n) ? !SI.OFF_STATES.includes(String(state).toLowerCase()) : n > 0;
           };
 
           SI.flag = (v) => v === 'true' ? true : (v === 'false' ? false : v);
@@ -833,13 +1014,12 @@ smart_icons:
             return sp === true ? (cfg.entity || fallbackEntityId) : sp;
           };
           SI.sparkAgg = (cfg) =>
-            ['max', 'min', 'last'].includes(cfg.sparkline_agg) ? cfg.sparkline_agg : 'mean';
+            ['max', 'min', 'last', 'sum'].includes(cfg.sparkline_agg) ? cfg.sparkline_agg : 'mean';
 
           SI.sparkOnReady = (cfg, fallbackEntityId, cb) => {
             const id = SI.sparkEntity(cfg, fallbackEntityId);
             if (!id) return;
-            const key = id + '|' + (parseFloat(cfg.sparkline_hours) || 24) + '|' + SI.sparkAgg(cfg);
-            const c = SI.sparkCache.get(key);
+            const c = SI.sparkEntry(cfg, id);
             if (!c || !c.fetching) return;   // already resolved or failed
             (c.cbs = c.cbs || []).push(cb);
           };
@@ -854,23 +1034,33 @@ smart_icons:
               : agg === 'min' ? (b) => Math.min(...b)
               : agg === 'last' ? (b) => b[b.length - 1]
               : (b) => b.reduce((a, x) => a + x, 0) / b.length;
-            const out = [];
             let last = vals[0].v;
-            buckets.forEach(b => {
-              if (b.length) last = pick(b);
-              out.push(last);
+            return buckets.map(b => {
+              if (!b.length) return last;
+              last = b[b.length - 1];
+              return pick(b);
             });
-            return out;
           };
 
-          SI.sparkSvg = (pts, color, opacity, lo, hi, style, smooth) => {
-            const min = isFinite(lo) ? lo : Math.min(...pts), max = isFinite(hi) ? hi : Math.max(...pts);
-            const span = max - min || 1;
+          SI.sparkSvg = (pts, color, opacity, lo, hi, style, smooth, opts = {}) => {
+            const y = SI.sparkScale(pts, lo, hi);
             const f = (n) => n.toFixed(1);
-            const P = pts.map((v, i) =>
-              [i / (pts.length - 1) * 100, 28 - (Math.max(min, Math.min(max, v)) - min) / span * 26]);
+            const W = opts.tail ? 1 : 100;
+            const P = opts.tail ? [[0, y(pts[pts.length - 1])], [1, y(pts[pts.length - 1])]]
+              : pts.map((v, i) => [i / (pts.length - 1) * 100, y(v)]);
+            let defs = '', paint = color;
+            if (opts.stops && opts.stops.length) {
+              const vAt = (yy) => y.min + (28 - yy) / 26 * y.span;
+              const vals = [vAt(28), ...opts.stops.map(s => s[0]).filter(v => v > y.min && v < y.max), vAt(2)];
+              defs = `<linearGradient id="c" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="2">` +
+                vals.map(v => {
+                  const o = Math.max(0, Math.min(1, (v - y.min) / y.span));
+                  return `<stop offset="${o.toFixed(3)}" stop-color="${SI.helpers.gradient(v, opts.stops)}" stop-opacity="${style === 'gradient' ? (opacity * o).toFixed(3) : opacity}"/>`;
+                }).join('') + `</linearGradient>`;
+              paint = 'url(#c)';
+            }
             let line = `M${f(P[0][0])},${f(P[0][1])}`;
-            if (smooth) {
+            if (smooth && !opts.tail) {
               const cy = (y) => Math.max(0.5, Math.min(29.5, y));
               for (let i = 0; i < P.length - 1; i++) {
                 const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
@@ -881,24 +1071,92 @@ smart_icons:
               line += P.slice(1).map(p => ` L${f(p[0])},${f(p[1])}`).join('');
             }
             let body;
-            if (style === 'line') {
-              body = `<path d="${line}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+            const op = defs ? 1 : opacity;   // a ramp carries opacity in its stops
+            if (style === 'timeline') {
+              const w = 100 / pts.length;
+              body = '';
+              for (let i = 0; i < pts.length; i++) {
+                if (!pts[i]) continue;
+                let j = i;
+                while (pts[j + 1]) j++;
+                body += `<rect x="${f(i * w)}" y="0" width="${f((j - i + 1) * w)}" height="30"/>`;
+                i = j;
+              }
+              body = `<g fill="${color}" fill-opacity="${opacity}">${body}</g>`;
+            } else if (style === 'bar') {
+              const w = 100 / pts.length;
+              body = P.map((p, i) => `<rect x="${f(i * w + w * 0.2)}" y="${f(p[1])}" width="${f(w * 0.6)}" height="${f(30 - p[1])}"${defs ? ` fill="${SI.helpers.gradient(pts[i], opts.stops)}"` : ''}/>`).join('');
+              body = `<g fill="${color}" fill-opacity="${opacity}">${body}</g>`;
+            } else if (style === 'line') {
+              body = `<path d="${line}" fill="none" stroke="${paint}" stroke-opacity="${op}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+            } else if (defs) {
+              body = `<path d="${line} L${W},30 L0,30 Z" fill="${paint}"/>`;
             } else if (style === 'gradient') {
-              body = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
+              body = `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="${f(y(Math.max(...pts)))}" x2="0" y2="30">` +
                 `<stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/>` +
                 `<stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>` +
-                `<path d="${line} L100,30 L0,30 Z" fill="url(#g)"/>`;
+                `<path d="${line} L${W},30 L0,30 Z" fill="url(#g)"/>`;
             } else {
-              body = `<path d="${line} L100,30 L0,30 Z" fill="${color}" fill-opacity="${opacity}"/>`;
+              body = `<path d="${line} L${W},30 L0,30 Z" fill="${color}" fill-opacity="${opacity}"/>`;
             }
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30" preserveAspectRatio="none">${body}</svg>`;
+            if (opts.extrema) {
+              body += [Math.min(...pts), Math.max(...pts)].map(v =>
+                `<path d="M0,${f(y(v))} H${W}" stroke="${color}" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join('');
+            }
+            if (isFinite(opts.ref)) {
+              body += `<path d="M0,${f(y(opts.ref))} H${W}" stroke="${color}" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="8 4" vector-effect="non-scaling-stroke"/>`;
+            }
+            if (defs) body = `<defs>${defs}</defs>${body}`;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 30" preserveAspectRatio="none">${body}</svg>`;
             return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
           };
 
-          SI.sparkImage = (cfg, fallbackEntityId, range) => {
+          SI.sparkScale = (pts, lo, hi) => {
+            const min = isFinite(lo) ? lo : Math.min(...pts), max = isFinite(hi) ? hi : Math.max(...pts);
+            const span = max - min || 1;
+            return Object.assign((v) => 28 - (Math.max(min, Math.min(max, v)) - min) / span * 26, { min, max, span });
+          };
+
+          SI.toOklab = (rgb) => {
+            const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+            const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+            const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+            const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+            return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+              1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+              0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+          };
+          SI.fromOklab = ([L, A, B]) => {
+            const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+            const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+            const s = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+            return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+              -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+              -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s]
+              .map(v => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+          };
+
+          SI.halo = (c) => `0 0 2px ${c}, 0 0 4px ${c}, 0 0 6px ${c}`;
+          SI.CARD_BG = 'var(--bubble-button-main-background-color, var(--bubble-main-background-color, var(--background-color-2, var(--secondary-background-color))))';
+
+          SI.sparkPosY = (yy, h, px, a) => {
+            const p = (100 - h) + h * yy / 30;
+            return `calc(${p.toFixed(2)}% + ${(p / 100 * px - a).toFixed(2)}px)`;
+          };
+
+          SI.sparkRef = (r) => {
+            if (r == null || r === '') return NaN;
+            if (isFinite(r)) return parseFloat(r);
+            const [d, o, attr] = String(r).split('.');
+            const st = SI.hass?.states[d + '.' + o];
+            if (!attr) return parseFloat(st?.state);
+            return st && SI.isActive(st.state) ? parseFloat(st.attributes[attr]) : NaN;
+          };
+
+          SI.sparkLayers = (cfg, fallbackEntityId, range, h = 100) => {
             const id = SI.sparkEntity(cfg, fallbackEntityId);
             if (!id) return null;
-            const pts = SI.sparkPoints(id, parseFloat(cfg.sparkline_hours) || 24, SI.durationS(cfg.sparkline_refresh), SI.sparkAgg(cfg));
+            const pts = SI.sparkFetch(cfg, id);
             if (!pts) return null;
             const col = Array.isArray(cfg.sparkline_color)
               ? `rgb(${cfg.sparkline_color.join(',')})`
@@ -912,17 +1170,59 @@ smart_icons:
               yLo = range && range.lo;
               yHi = range && range.hi;
             }
-            const style = cfg.sparkline_style === 'line' || cfg.sparkline_style === 'gradient' ? cfg.sparkline_style : 'area';
-            const op = parseFloat(cfg.sparkline_opacity) || (style === 'line' ? 0.8 : 0.3);
+            const style = ['line', 'gradient', 'bar', 'timeline'].includes(cfg.sparkline_style) ? cfg.sparkline_style : 'area';
+            const timeline = style === 'timeline';
+            const ref = timeline ? NaN : SI.sparkRef(cfg.sparkline_reference);
+            if (isFinite(ref) && cfg.sparkline_scale !== 'fixed') {
+              yLo = Math.min(isFinite(yLo) ? yLo : Math.min(...pts), ref);
+              yHi = Math.max(isFinite(yHi) ? yHi : Math.max(...pts), ref);
+            }
+            const op = parseFloat(cfg.sparkline_opacity) || { line: 0.8, bar: 0.5 }[style] || 0.3;
             const smooth = SI.flag(cfg.sparkline_smooth) === true;
-            const c = SI.sparkCache.get(id + '|' + (parseFloat(cfg.sparkline_hours) || 24) + '|' + SI.sparkAgg(cfg));
-            const key = `${c.ts}|${col}|${op}|${yLo}:${yHi}|${style}|${smooth}`;
+            const stops = SI.stopPairs(cfg.sparkline_color_stops).sort((a, b) => a[0] - b[0]);
+            const dot = !timeline && SI.flag(cfg.sparkline_dot) === true, extrema = !timeline && SI.flag(cfg.sparkline_extrema) === true;
+            const c = SI.sparkEntry(cfg, id);
+            const unit = SI.hass?.states[id]?.attributes.unit_of_measurement || '';
+            const tc = extrema ? SI.resolveColorHex('var(--primary-text-color)') || '#808080' : '';
+            const halo = extrema ? SI.resolveColorHex(SI.CARD_BG) : '';
+            const key = `${c.ts}|${col}|${op}|${yLo}:${yHi}|${style}|${smooth}|${JSON.stringify(stops)}|${dot}|${extrema}|${ref}|${h}|${unit}|${tc}|${halo}`;
             if (c.imgKey !== key) {
-              c.img = SI.sparkSvg(pts, col, op, yLo, yHi, style, smooth);
+              const layers = [];
+              const y = SI.sparkScale(pts, yLo, yHi);
+              if (extrema) {
+                const haloAttr = halo ? ` stroke="${halo}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : '';
+                const sep = unit === '%' || unit[0] === '°' && unit.length === 1 ? '' : ' ';
+                const label = (v, a) => {
+                  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="14"><text x="64" y="11" text-anchor="end" font-size="10" font-family="system-ui,sans-serif" fill="${tc}"${haloAttr}>${+v.toFixed(1)}${unit ? sep + unit : ''}</text></svg>`;
+                  return { img: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: '64px 14px', pos: `right 24px top ${a}` };
+                };
+                const hiY = `min(${SI.sparkPosY(y(Math.max(...pts)), h, 14, -1)}, calc(100% - 14px))`;
+                const loY = `min(max(${SI.sparkPosY(y(Math.min(...pts)), h, 14, 15)}, calc(${hiY} + 14px)), 100%)`;
+                layers.push(label(Math.max(...pts), hiY), label(Math.min(...pts), loY));
+              }
+              if (dot) {
+                const last = pts[pts.length - 1];
+                const dc = stops.length ? SI.helpers.gradient(last, stops) : col;
+                layers.push({ img: `radial-gradient(circle closest-side, ${dc} 38%, color-mix(in srgb, ${dc} 35%, transparent) 45% 85%, transparent 100%)`,
+                  size: '14px 14px', pos: `right 8px top ${SI.sparkPosY(y(last), h, 14, 7)}` });   // inset clear of pill-shaped corners
+              }
+              layers.push({ img: SI.sparkSvg(pts, col, op, yLo, yHi, style, smooth, { stops, extrema, ref }),
+                size: `${dot ? 'calc(100% - 15px)' : '100%'} ${h}%`, pos: dot ? 'left bottom' : 'bottom' });
+              if (dot && style !== 'line' && style !== 'bar') {
+                layers.push({ img: SI.sparkSvg(pts, col, op, yLo, yHi, style, smooth, { stops, extrema, ref, tail: true }),
+                  size: `15px ${h}%`, pos: 'right bottom' });
+              }
+              c.layers = layers;
               c.imgKey = key;
             }
-            return c.img;
+            return c.layers;
           };
+
+          SI.layerCss = (layers) => ({
+            image: layers.map(l => l.img).join(', '),
+            size: layers.map(l => l.size).join(', '),
+            pos: layers.map(l => l.pos).join(', ')
+          });
 
           SI.track = new Map();
           SI.observe = (entityId) => {
@@ -1093,6 +1393,59 @@ smart_icons:
             el.style.removeProperty('white-space');
           };
 
+          SI.shortStateLine = (cfg, hass) => {
+            const st = hass.states[cfg.entity];
+            if (!st) return undefined;
+            let keys;
+            if (cfg.state_content != null) {
+              keys = [].concat(cfg.state_content).map(k => String(k).trim().replace(/^last-(changed|updated)$/, 'last_$1'));
+            } else {
+              const def = cfg.button_type === 'state';
+              const attr = typeof cfg.attribute === 'string' ? cfg.attribute.trim() : '';
+              keys = [];
+              if (cfg.show_state ?? def) keys.push('state');
+              if ((cfg.show_attribute ?? def) && attr) keys.push(attr);
+              if (cfg.show_last_changed) keys.push('last_changed');
+              if (cfg.show_last_updated) keys.push('last_updated');
+            }
+            if (!keys.includes('last_changed') && !keys.includes('last_updated')) return undefined;
+            const parts = keys.map(k => {
+              if (k === 'state') return hass.formatEntityState ? hass.formatEntityState(st) : st.state;
+              if (k === 'last_changed' || k === 'last_updated') {
+                return SI.helpers.ago(st[k]);
+              }
+              if (st.attributes[k] == null) return '';
+              return hass.formatEntityAttributeValue ? hass.formatEntityAttributeValue(st, k) : String(st.attributes[k]);
+            }).filter(Boolean);
+            return parts.length ? parts.join(' • ') : undefined;
+          };
+
+          SI.live = new Set();
+          SI.refreshLive = (el) => {
+            if (!el._siLive || el.dataset.siText === undefined) return;
+            const t = el._siLive();
+            if (typeof t !== 'string') return;
+            if (t !== el.dataset.siText || (!el.querySelector('.si-scroll') && el.textContent !== t)) SI.applyCardText(el, t);
+          };
+          SI.keepLive = (el, fn, tick = true) => {
+            el._siLive = fn;
+            if (!fn) return;
+            if (tick) SI.live.add(el); else SI.live.delete(el);
+            if (!el._siLiveObs && typeof MutationObserver === 'function') {
+              el._siLiveObs = new MutationObserver(() => SI.refreshLive(el));
+              el._siLiveObs.observe(el, { childList: true, characterData: true, subtree: true });
+            }
+            if (!SI.liveTimer && typeof setInterval === 'function') {
+              SI.liveTimer = setInterval(() => {
+                if (typeof document !== 'undefined' && document.hidden) return;
+                SI.live.forEach(e => {
+                  if (!e._siLive || e.isConnected === false) SI.live.delete(e);
+                  else SI.refreshLive(e);
+                });
+              }, 1000);
+            }
+          };
+
           SI.formatTextValue = (val, cfg) => {
             const num = parseFloat(val);
             if (cfg.format && !isNaN(num)) {
@@ -1180,10 +1533,14 @@ smart_icons:
               const pctx = SI.makeCtx(p, fallbackEntityId);
               if (!pctx.entity) continue;
               if (p.condition_js !== undefined && !SI.evalExpr(p.condition_js, false, pctx)) continue;
-              const raw = (p.attribute && p.attribute !== 'state')
-                ? pctx.attributes[p.attribute]
-                : pctx.entity.state;
-              const text = SI.formatAttr(raw, p);
+              const raw = p.average_hours
+                ? SI.meanOf(p.entity || fallbackEntityId, parseFloat(p.average_hours))
+                : (p.attribute && p.attribute !== 'state')
+                  ? pctx.attributes[p.attribute]
+                  : pctx.entity.state;
+              const text = p.format === 'state' && raw
+                ? `${p.prefix ?? ''}${SI.hass.formatEntityState?.(pctx.entity) ?? raw}${p.suffix ?? ''}`
+                : SI.formatAttr(raw, p);
               if (text === null) continue;
               const bgRaw = SI.attrColor(SI.evalExpr(p.background_color_js,
                 SI.mapValue(p.background_color_map, raw) ?? SI.thresholdValue(p.background_color_thresholds, raw) ?? p.background_color, pctx), pctx);
@@ -1442,6 +1799,7 @@ smart_icons:
         SI.hass = hass;
         SI.getWeatherIcon = getWeatherIcon;
         SI.hassApi = (m, p) => hass.callApi(m, p);
+        SI.hassWS = (msg) => hass.callWS(msg);
 
         const shouldShow = (cfg) => {
           if (cfg.condition_js !== undefined) {
@@ -1490,19 +1848,16 @@ smart_icons:
           let lo = Infinity, hi = -Infinity;
           cardSparkCfgs.forEach(c => {
             if (c.sparkline_scale !== 'shared') return;
-            const pts = SI.sparkPoints(SI.sparkEntity(c, entity), parseFloat(c.sparkline_hours) || 24, SI.durationS(c.sparkline_refresh), SI.sparkAgg(c));
+            const pts = SI.sparkFetch(c, SI.sparkEntity(c, entity));
             if (pts) { lo = Math.min(lo, ...pts); hi = Math.max(hi, ...pts); }
           });
           const range = lo <= hi ? { lo, hi } : null;
           return cardSparkCfgs
-            .map(c => {
-              const img = SI.sparkImage(c, entity, c.sparkline_scale === 'shared' ? range : null);
-              if (!img) return null;
-              const h = Math.max(5, Math.min(100, parseFloat(c.sparkline_height) || 35));
-              return { img, size: `100% ${h}%` };
-            })
+            .map(c => SI.sparkLayers(c, entity, c.sparkline_scale === 'shared' ? range : null,
+              Math.max(5, Math.min(100, parseFloat(c.sparkline_height) || 35))))
             .filter(Boolean)
-            .reverse();   // later entries win elsewhere; here that means painting on top
+            .reverse()    // later entries win elsewhere; here that means painting on top
+            .flat();
         };
 
         iconConfigs.forEach(iconConfig => {
@@ -1565,8 +1920,13 @@ smart_icons:
           };
           if (resolved.progress === 'timer') {
             resolved.progress = SI.timerProgress(ctx.entity);
+            if (ctx.entity?.state === 'active') resolved.timerLeft = (Date.parse(ctx.entity.attributes.finishes_at) - Date.now()) / 1000;
           } else if (typeof resolved.progress === 'string' && resolved.progress.startsWith('attr:')) {
             resolved.progress = ctx.attributes?.[resolved.progress.slice(5)];
+          }
+          if (SI.flag(iconConfig.tap_feedback) === true && iconConfig.target !== 'card' &&
+              SI.tapPending(card, iconConfig, iconConfig.entity || entity)) {
+            Object.assign(resolved, { icon: 'mdi:loading', effect: 'spin', effectTarget: 'icon' });
           }
           const unavailStyle = SI.flag(iconConfig.unavailable_style);
           if (unavailStyle &&
@@ -1604,10 +1964,16 @@ smart_icons:
             }
             appliedCardName = SI.applyCardText(card.querySelector('.bubble-name'),
               SI.evalExpr(iconConfig.card_name_js, SI.mapValue(iconConfig.card_name_map, ctx.state) ?? SI.thresholdValue(iconConfig.card_name_thresholds, ctx.state) ?? iconConfig.card_name, ctx)) || appliedCardName;
-            appliedCardState = SI.applyCardText(card.querySelector('.bubble-state'),
+            const stateLine = () =>
               SI.resolveStateParts(iconConfig, iconConfig.entity || entity, iconConfig.auto_contrast) ??
               SI.evalExpr(iconConfig.card_state_js, SI.mapValue(iconConfig.card_state_map, ctx.state) ?? SI.thresholdValue(iconConfig.card_state_thresholds, ctx.state) ?? iconConfig.card_state, ctx) ??
-              (iconConfig.state_attribute != null ? SI.scalarText(ctx.state) : undefined)) || appliedCardState;
+              (iconConfig.state_attribute != null ? SI.scalarText(ctx.state) : undefined);
+            SI.timeUsed = false;
+            const stateEl = card.querySelector('.bubble-state');
+            if (SI.applyCardText(stateEl, stateLine())) {
+              appliedCardState = true;
+              SI.keepLive(stateEl, stateLine, SI.timeUsed);
+            }
             const bgImage = SI.evalExpr(iconConfig.background_image_js, iconConfig.background_image, ctx);
             if (bgImage) {
               const url = String(bgImage).startsWith('attr:')
@@ -1627,18 +1993,23 @@ smart_icons:
             const cardSparks = cardSparkLayers();
             const cardPct = SI.progressPct(iconConfig, resolved.progress);
             const wantFill = iconConfig.progress_style === 'fill' && !isNaN(cardPct);
-            if (cardSparks.length && !wantFill) {
-              iconStyles.push(`.bubble-button-background, .bubble-background { background-image: ${cardSparks.map(s => s.img).join(', ')}; background-size: ${cardSparks.map(s => s.size).join(', ')}; background-position: bottom; background-repeat: no-repeat; opacity: 1; }`);
+            if (cardSparks.length) {
+              iconStyles.push(`.bubble-name, .bubble-state { text-shadow: ${SI.halo(SI.CARD_BG)}; }`);
             }
-            if (SI.sparkEntity(iconConfig, entity) && !SI.sparkImage(iconConfig, entity)) {
+            if (cardSparks.length && !wantFill) {
+              const b = SI.layerCss(cardSparks);
+              iconStyles.push(`.bubble-button-background, .bubble-background { background-image: ${b.image}; background-size: ${b.size}; background-position: ${b.pos}; background-repeat: no-repeat; opacity: 1; }`);
+            }
+            if (SI.sparkEntity(iconConfig, entity) && !SI.sparkLayers(iconConfig, entity)) {
               const bgEl = card.querySelector('.bubble-button-background') || card.querySelector('.bubble-background');
               if (bgEl) {
                 SI.sparkOnReady(iconConfig, entity, () => {
                   const imgs = cardSparkLayers();
                   if (!imgs.length) return;
-                  bgEl.style.backgroundImage = imgs.map(s => s.img).join(', ');
-                  bgEl.style.backgroundSize = imgs.map(s => s.size).join(', ');
-                  bgEl.style.backgroundPosition = 'bottom';
+                  const b = SI.layerCss(imgs);
+                  bgEl.style.backgroundImage = b.image;
+                  bgEl.style.backgroundSize = b.size;
+                  bgEl.style.backgroundPosition = b.pos;
                   bgEl.style.backgroundRepeat = 'no-repeat';
                   bgEl.style.opacity = 1;
                 });
@@ -1666,11 +2037,11 @@ smart_icons:
             if (!isNaN(pct)) {
               const pc = SI.progressColor(iconConfig, resolved.progressColor, pct);
               if (iconConfig.progress_style === 'fill') {
-                const tc = SI.processColor(iconConfig.progress_track_color) ||
-                  'var(--bubble-button-main-background-color, var(--bubble-main-background-color, var(--background-color-2, var(--secondary-background-color))))';
+                const tc = SI.processColor(iconConfig.progress_track_color) || SI.CARD_BG;
                 const layers = SI.fillLayers(iconConfig, pc, pct, tc);
                 if (cardSparks.length) {
-                  iconStyles.push(`.bubble-button-background, .bubble-background { background-image: ${cardSparks.map(s => s.img).join(', ')}, ${layers.join(', ')}; background-size: ${cardSparks.map(s => s.size).join(', ')}${', 100% 100%'.repeat(layers.length)}; background-position: ${cardSparks.map(() => 'bottom').join(', ')}${', center'.repeat(layers.length)}; background-repeat: no-repeat; }`);
+                  const b = SI.layerCss(cardSparks);
+                  iconStyles.push(`.bubble-button-background, .bubble-background { background-image: ${b.image}, ${layers.join(', ')}; background-size: ${b.size}${', 100% 100%'.repeat(layers.length)}; background-position: ${b.pos}${', center'.repeat(layers.length)}; background-repeat: no-repeat; }`);
                 } else {
                   iconStyles.push(`.bubble-button-background, .bubble-background { background-image: ${layers.join(', ')}; }`);
                 }
@@ -1678,7 +2049,8 @@ smart_icons:
                 const tc = SI.processColor(iconConfig.progress_track_color) || 'rgba(127,127,127,0.2)';
                 const th = parseFloat(iconConfig.progress_thickness) || 3;
                 iconStyles.push(`.bubble-container { position: relative; }`);
-                iconStyles.push(`.bubble-container::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: ${th}px; background: linear-gradient(to right, ${pc} ${pct}%, ${tc} ${pct}%); pointer-events: none; z-index: 1; }`);
+                const sw = SI.timerSweep(pct, resolved.timerLeft);
+                iconStyles.push(`${sw.keyframes}.bubble-container::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: ${th}px; background: linear-gradient(to right, ${pc} ${sw.pos}, ${tc} ${sw.pos}); pointer-events: none; z-index: 1; ${sw.css} }`);
               }
             }
             if (resolved.css) {
@@ -1723,7 +2095,8 @@ smart_icons:
               const pc = SI.progressColor(iconConfig, resolved.progressColor, pct);
               const tc = SI.processColor(iconConfig.progress_track_color) || 'rgba(127,127,127,0.25)';
               const th = parseFloat(iconConfig.progress_thickness) || 3;
-              iconStyles.push(`.bubble-icon-container::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(${pc} ${pct}%, ${tc} 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); pointer-events: none; z-index: 1; }`);
+              const sw = SI.timerSweep(pct, resolved.timerLeft);
+              iconStyles.push(`${sw.keyframes}.bubble-icon-container::before { ${sw.css} content: ''; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(${pc} ${sw.pos}, ${tc} 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); pointer-events: none; z-index: 1; }`);
             }
             if (resolved.css) {
               iconStyles.push(`.bubble-icon-container { ${resolved.css} }`);
@@ -1788,20 +2161,27 @@ smart_icons:
                   const tc = SI.processColor(iconConfig.progress_track_color) || 'rgba(127,127,127,0.25)';
                   const th = parseFloat(iconConfig.progress_thickness) || 2.5;
                   iconStyles.push(`${sb} { position: relative; overflow: visible !important; }`);
-                  iconStyles.push(`${sb}::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(${pc} ${pct}%, ${tc} 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); pointer-events: none; z-index: 1; }`);
+                  const sw = SI.timerSweep(pct, resolved.timerLeft);
+                  iconStyles.push(`${sw.keyframes}${sb}::before { ${sw.css} content: ''; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(${pc} ${sw.pos}, ${tc} 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); mask: radial-gradient(farthest-side, transparent calc(100% - ${th}px), #000 calc(100% - ${th - 0.5}px)); pointer-events: none; z-index: 1; }`);
                 }
               }
               if (resolved.title) container.title = resolved.title;
-              const subSpark = SI.sparkImage(iconConfig, entity);
+              const subSpark = SI.sparkLayers(iconConfig, entity);
               if (subSpark) {
-                iconStyles.push(`${sb} { background-image: ${subSpark}; background-size: 100% 100%; background-repeat: no-repeat; }`);
+                const b = SI.layerCss(subSpark);
+                let hb = '';
+                try { hb = getComputedStyle(container).backgroundColor; } catch (e) { /* no DOM (tests) */ }
+                if (!hb || hb === 'transparent' || /,\s*0\)$/.test(hb)) hb = SI.CARD_BG;
+                iconStyles.push(`${sb} { background-image: ${b.image}; background-size: ${b.size}; background-position: ${b.pos}; background-repeat: no-repeat; text-shadow: ${SI.halo(hb)}; }`);
               } else if (SI.sparkEntity(iconConfig, entity)) {
                 const subEl = container;
                 SI.sparkOnReady(iconConfig, entity, () => {
-                  const img = SI.sparkImage(iconConfig, entity);
-                  if (!img) return;
-                  subEl.style.backgroundImage = img;
-                  subEl.style.backgroundSize = '100% 100%';
+                  const layers = SI.sparkLayers(iconConfig, entity);
+                  if (!layers) return;
+                  const b = SI.layerCss(layers);
+                  subEl.style.backgroundImage = b.image;
+                  subEl.style.backgroundSize = b.size;
+                  subEl.style.backgroundPosition = b.pos;
                   subEl.style.backgroundRepeat = 'no-repeat';
                 });
               }
@@ -1823,6 +2203,13 @@ smart_icons:
           }
         });
 
+        const stateEl = card.querySelector('.bubble-state');
+        if (config.short_time && !appliedCardState) {
+          const line = () => SI.shortStateLine(this.config, hass);
+          appliedCardState = SI.applyCardText(stateEl, line());
+          if (appliedCardState) SI.keepLive(stateEl, line);
+        }
+        if (!appliedCardState && stateEl) SI.keepLive(stateEl, null);
         if (!appliedCardName) SI.revertCardText(card.querySelector('.bubble-name'));
         if (!appliedCardState) SI.revertCardText(card.querySelector('.bubble-state'));
 
@@ -2007,7 +2394,7 @@ smart_icons:
           iconStyles.push('.bubble-container { overflow: visible; }');
         }
 
-        return iconStyles.join('\n');
+        return SI.EFFECT_CSS + '\n' + iconStyles.join('\n');
 
       } catch (err) {
         console.error("[smart_icons] Error:", err);
@@ -2074,7 +2461,7 @@ smart_icons:
       function decorate(editor) {
       if (!Array.isArray(editor)) return editor;
 
-      const GROUPS = {"icons":{"conditions":"Visibility","condition_js":"Visibility","hide":"Visibility","icon":"Icon","icon_js":"Icon","icon_map":"Icon","icon_thresholds":"Icon","icon_color":"Icon color","icon_color_js":"Icon color","icon_color_map":"Icon color","icon_color_thresholds":"Icon color","icon_opacity":"Opacity / transform / filter","icon_opacity_js":"Opacity / transform / filter","icon_opacity_map":"Opacity / transform / filter","icon_opacity_thresholds":"Opacity / transform / filter","rotate":"Opacity / transform / filter","rotate_js":"Opacity / transform / filter","filter":"Opacity / transform / filter","filter_js":"Opacity / transform / filter","filter_map":"Opacity / transform / filter","filter_thresholds":"Opacity / transform / filter","background_color":"Background","background_color_js":"Background","background_color_map":"Background","background_color_thresholds":"Background","background_opacity":"Background","background_opacity_js":"Background","auto_contrast":"Background","text":"Text as icon + value formatting","text_js":"Text as icon + value formatting","text_map":"Text as icon + value formatting","text_thresholds":"Text as icon + value formatting","attribute":"Text as icon + value formatting","decimals":"Text as icon + value formatting","format":"Text as icon + value formatting","multiply":"Text as icon + value formatting","prefix":"Text as icon + value formatting","suffix":"Text as icon + value formatting","pair_attribute":"Text as icon + value formatting","animate_value":"Text as icon + value formatting","flash_on_change":"Text as icon + value formatting","label_value":"Sub-button value/label","label_value_js":"Sub-button value/label","label_attribute":"Sub-button value/label","label":"Sub-button value/label","two_column":"Sub-button value/label","label_value_color":"Sub-button value/label","card_name":"Card text (target: card)","card_name_js":"Card text (target: card)","card_name_map":"Card text (target: card)","card_name_thresholds":"Card text (target: card)","card_state":"Card text (target: card)","card_state_js":"Card text (target: card)","card_state_map":"Card text (target: card)","card_state_thresholds":"Card text (target: card)","card_state_parts":"Card text (target: card)","card_state_format":"Card text (target: card)","card_state_separator":"Card text (target: card)","text_color":"Card text (target: card)","text_color_js":"Card text (target: card)","text_color_map":"Card text (target: card)","text_color_thresholds":"Card text (target: card)","border_color":"Card styling (target: card)","border_color_js":"Card styling (target: card)","glow_color":"Card styling (target: card)","glow_color_js":"Card styling (target: card)","accent_color":"Card styling (target: card)","accent_color_js":"Card styling (target: card)","accent_color_map":"Card styling (target: card)","accent_color_thresholds":"Card styling (target: card)","accent_side":"Card styling (target: card)","accent_width":"Card styling (target: card)","background_image":"Card styling (target: card)","background_image_js":"Card styling (target: card)","background_blur":"Card styling (target: card)","background_dim":"Card styling (target: card)","progress":"Progress (ring / bar / fill)","progress_js":"Progress (ring / bar / fill)","progress_style":"Progress (ring / bar / fill)","progress_min":"Progress (ring / bar / fill)","progress_max":"Progress (ring / bar / fill)","progress_direction":"Progress (ring / bar / fill)","progress_thickness":"Progress (ring / bar / fill)","progress_color":"Progress (ring / bar / fill)","progress_color_stops":"Progress (ring / bar / fill)","progress_color_js":"Progress (ring / bar / fill)","progress_track_color":"Progress (ring / bar / fill)","sparkline":"Sparkline","sparkline_entity":"Sparkline","sparkline_hours":"Sparkline","sparkline_refresh":"Sparkline","sparkline_style":"Sparkline","sparkline_agg":"Sparkline","sparkline_smooth":"Sparkline","sparkline_color":"Sparkline","sparkline_height":"Sparkline","sparkline_scale":"Sparkline","sparkline_min":"Sparkline","sparkline_max":"Sparkline","sparkline_opacity":"Sparkline","effect":"Animation","effect_js":"Animation","effect_map":"Animation","effect_thresholds":"Animation","effect_speed":"Animation","effect_speed_js":"Animation","effect_target":"Animation","effect_target_js":"Animation","animation":"Animation","animation_js":"Animation","stale_after":"Freshness / availability","unavailable_style":"Freshness / availability","title":"Advanced","title_js":"Advanced","css":"Advanced","css_js":"Advanced"},"badges":{"conditions":"Visibility","condition_js":"Visibility","icon":"Content + value formatting","icon_js":"Content + value formatting","icon_map":"Content + value formatting","icon_thresholds":"Content + value formatting","text_js":"Content + value formatting","text_map":"Content + value formatting","text_thresholds":"Content + value formatting","show_entity_picture":"Content + value formatting","decimals":"Content + value formatting","format":"Content + value formatting","multiply":"Content + value formatting","prefix":"Content + value formatting","suffix":"Content + value formatting","animate_value":"Content + value formatting","flash_on_change":"Content + value formatting","position":"Placement & shape","position_js":"Placement & shape","shape":"Placement & shape","shape_js":"Placement & shape","scale":"Placement & shape","scale_js":"Placement & shape","font_scale":"Placement & shape","font_scale_js":"Placement & shape","h_offset":"Placement & shape","h_offset_js":"Placement & shape","v_offset":"Placement & shape","v_offset_js":"Placement & shape","background_color":"Colors","background_color_js":"Colors","background_color_map":"Colors","background_color_thresholds":"Colors","text_color":"Colors","text_color_js":"Colors","auto_contrast":"Colors","show_background":"Colors","tap_action":"Actions","hold_action":"Actions","effect":"Animation","effect_js":"Animation","effect_speed":"Animation","effect_speed_js":"Animation","glow_color":"Animation","glow_color_js":"Animation","animation":"Animation","animation_js":"Animation","title":"Advanced","title_js":"Advanced"}};
+      const GROUPS = {"icons":{"conditions":"Visibility","condition_js":"Visibility","hide":"Visibility","icon":"Icon","icon_js":"Icon","icon_map":"Icon","icon_thresholds":"Icon","icon_color":"Icon color","icon_color_js":"Icon color","icon_color_map":"Icon color","icon_color_thresholds":"Icon color","icon_opacity":"Opacity / transform / filter","icon_opacity_js":"Opacity / transform / filter","icon_opacity_map":"Opacity / transform / filter","icon_opacity_thresholds":"Opacity / transform / filter","rotate":"Opacity / transform / filter","rotate_js":"Opacity / transform / filter","filter":"Opacity / transform / filter","filter_js":"Opacity / transform / filter","filter_map":"Opacity / transform / filter","filter_thresholds":"Opacity / transform / filter","background_color":"Background","background_color_js":"Background","background_color_map":"Background","background_color_thresholds":"Background","background_opacity":"Background","background_opacity_js":"Background","auto_contrast":"Background","text":"Text as icon + value formatting","text_js":"Text as icon + value formatting","text_map":"Text as icon + value formatting","text_thresholds":"Text as icon + value formatting","attribute":"Text as icon + value formatting","decimals":"Text as icon + value formatting","format":"Text as icon + value formatting","multiply":"Text as icon + value formatting","prefix":"Text as icon + value formatting","suffix":"Text as icon + value formatting","pair_attribute":"Text as icon + value formatting","animate_value":"Text as icon + value formatting","flash_on_change":"Text as icon + value formatting","label_value":"Sub-button value/label","label_value_js":"Sub-button value/label","label_attribute":"Sub-button value/label","label":"Sub-button value/label","two_column":"Sub-button value/label","label_value_color":"Sub-button value/label","card_name":"Card text (target: card)","card_name_js":"Card text (target: card)","card_name_map":"Card text (target: card)","card_name_thresholds":"Card text (target: card)","card_state":"Card text (target: card)","card_state_js":"Card text (target: card)","card_state_map":"Card text (target: card)","card_state_thresholds":"Card text (target: card)","card_state_parts":"Card text (target: card)","card_state_format":"Card text (target: card)","card_state_separator":"Card text (target: card)","text_color":"Card text (target: card)","text_color_js":"Card text (target: card)","text_color_map":"Card text (target: card)","text_color_thresholds":"Card text (target: card)","border_color":"Card styling (target: card)","border_color_js":"Card styling (target: card)","glow_color":"Card styling (target: card)","glow_color_js":"Card styling (target: card)","accent_color":"Card styling (target: card)","accent_color_js":"Card styling (target: card)","accent_color_map":"Card styling (target: card)","accent_color_thresholds":"Card styling (target: card)","accent_side":"Card styling (target: card)","accent_width":"Card styling (target: card)","background_image":"Card styling (target: card)","background_image_js":"Card styling (target: card)","background_blur":"Card styling (target: card)","background_dim":"Card styling (target: card)","progress":"Progress (ring / bar / fill)","progress_js":"Progress (ring / bar / fill)","progress_style":"Progress (ring / bar / fill)","progress_min":"Progress (ring / bar / fill)","progress_max":"Progress (ring / bar / fill)","progress_direction":"Progress (ring / bar / fill)","progress_thickness":"Progress (ring / bar / fill)","progress_color":"Progress (ring / bar / fill)","progress_color_stops":"Progress (ring / bar / fill)","progress_color_js":"Progress (ring / bar / fill)","progress_track_color":"Progress (ring / bar / fill)","sparkline":"Sparkline","sparkline_entity":"Sparkline","sparkline_hours":"Sparkline","sparkline_refresh":"Sparkline","sparkline_style":"Sparkline","sparkline_agg":"Sparkline","sparkline_smooth":"Sparkline","sparkline_color":"Sparkline","sparkline_color_stops":"Sparkline","sparkline_height":"Sparkline","sparkline_scale":"Sparkline","sparkline_min":"Sparkline","sparkline_max":"Sparkline","sparkline_opacity":"Sparkline","sparkline_dot":"Sparkline","sparkline_extrema":"Sparkline","sparkline_reference":"Sparkline","effect":"Animation","effect_js":"Animation","effect_map":"Animation","effect_thresholds":"Animation","effect_speed":"Animation","effect_speed_js":"Animation","effect_target":"Animation","effect_target_js":"Animation","animation":"Animation","animation_js":"Animation","stale_after":"Freshness / availability","unavailable_style":"Freshness / availability","tap_feedback":"Freshness / availability","tap_feedback_timeout":"Freshness / availability","title":"Advanced","title_js":"Advanced","css":"Advanced","css_js":"Advanced"},"badges":{"conditions":"Visibility","condition_js":"Visibility","icon":"Content + value formatting","icon_js":"Content + value formatting","icon_map":"Content + value formatting","icon_thresholds":"Content + value formatting","text_js":"Content + value formatting","text_map":"Content + value formatting","text_thresholds":"Content + value formatting","show_entity_picture":"Content + value formatting","decimals":"Content + value formatting","format":"Content + value formatting","multiply":"Content + value formatting","prefix":"Content + value formatting","suffix":"Content + value formatting","animate_value":"Content + value formatting","flash_on_change":"Content + value formatting","position":"Placement & shape","position_js":"Placement & shape","shape":"Placement & shape","shape_js":"Placement & shape","scale":"Placement & shape","scale_js":"Placement & shape","font_scale":"Placement & shape","font_scale_js":"Placement & shape","h_offset":"Placement & shape","h_offset_js":"Placement & shape","v_offset":"Placement & shape","v_offset_js":"Placement & shape","background_color":"Colors","background_color_js":"Colors","background_color_map":"Colors","background_color_thresholds":"Colors","text_color":"Colors","text_color_js":"Colors","auto_contrast":"Colors","show_background":"Colors","tap_action":"Actions","hold_action":"Actions","effect":"Animation","effect_js":"Animation","effect_speed":"Animation","effect_speed_js":"Animation","glow_color":"Animation","glow_color_js":"Animation","animation":"Animation","animation_js":"Animation","title":"Advanced","title_js":"Advanced"}};
       const GROUP_ICONS = {
         'Visibility': 'mdi:eye-outline',
         'Icon': 'mdi:shape-outline',
@@ -2141,6 +2528,10 @@ smart_icons:
           sparkline_agg: HAS_SPARK,
           sparkline_smooth: HAS_SPARK,
           sparkline_color: HAS_SPARK,
+          sparkline_color_stops: HAS_SPARK,
+          sparkline_dot: HAS_SPARK,
+          sparkline_reference: HAS_SPARK,
+          sparkline_extrema: HAS_SPARK,
           sparkline_height: VIS_CARD + ' && ' + HAS_SPARK,
           sparkline_scale: HAS_SPARK,
           sparkline_min: HAS_SPARK + " && item.sparkline_scale === 'fixed'",
@@ -2148,6 +2539,8 @@ smart_icons:
           sparkline_opacity: HAS_SPARK,
           title: VIS_ICON,
           title_js: VIS_ICON,
+          tap_feedback: VIS_ICON,
+          tap_feedback_timeout: VIS_ICON + ' && !!item.tap_feedback',
         },
       };
 
@@ -2192,8 +2585,8 @@ smart_icons:
           if (variant && fields[variant[1]]) {
             f.variant_of = variant[1];
             f.variant = VARIANT_LABEL[variant[2]];
-          } else if (name === 'progress_color_stops' && fields.progress_color) {
-            f.variant_of = 'progress_color';
+          } else if (/^(progress|sparkline)_color_stops$/.test(name) && fields[name.slice(0, -6)]) {
+            f.variant_of = name.slice(0, -6);
             f.variant = 'Color stops';
           } else if (name === 'sparkline_min' || name === 'sparkline_max') {
             f.cluster_of = 'sparkline_scale';
@@ -2229,8 +2622,8 @@ smart_icons:
             } else if (name.endsWith('_thresholds')) {
               f.selector = rowSelector('from', 'From (state >= this)',
                 { number: { mode: 'box', step: 'any' } }, valueSel);
-            } else if (name === 'progress_color_stops') {
-              f.selector = rowSelector('from', 'From (progress %)',
+            } else if (/_color_stops$/.test(name)) {
+              f.selector = rowSelector('from', name === 'progress_color_stops' ? 'From (progress %)' : 'From (value)',
                 { number: { mode: 'box', step: 'any' } }, { ui_color: {} });
             }
           }
@@ -2289,14 +2682,16 @@ smart_icons:
                 text: {}
             target:
               label: Target Container
-              description: Which icon to override
+              description: "Which icon to override. Sub-buttons past 4 and the bottom ones: type button_N, e.g. button_6. Bottom sub-buttons continue the numbering after the top ones."
               default: main_icon
               required: true
               selector:
                 select:
-                  options:
+                  options: &target_options
                     - label: Main Icon
                       value: main_icon
+                    - label: Whole Card
+                      value: card
                     - label: Sub-button 1
                       value: button_1
                     - label: Sub-button 2
@@ -2305,10 +2700,8 @@ smart_icons:
                       value: button_3
                     - label: Sub-button 4
                       value: button_4
-                    - label: Whole Card (border/glow/background/filter)
-                      value: card
                   multiple: false
-                  custom_value: false
+                  custom_value: true
                   mode: "dropdown"
             targets:
               label: Multiple Targets
@@ -2689,7 +3082,7 @@ smart_icons:
                 object: {}
             card_state_parts:
               label: "Card State Parts (target: card)"
-              description: "List of named value parts composing the state line, each independently formatted and coloured. Beats the card_state/_js/_map/_thresholds chain when any part has a value. Part fields: name (required, referenced as {name} in card_state_format), entity (default = card entity), attribute (omit or 'state' = entity state), decimals/format/multiply/prefix/suffix, text_color + _js/_map/_thresholds and background_color + _js/_map/_thresholds (background renders as an inline chip; variants key on the part's RAW value), condition_js. With auto_contrast on the entry, a part with only a background derives a readable text colour."
+              description: "List of named value parts composing the state line, each independently formatted and coloured. Beats the card_state/_js/_map/_thresholds chain when any part has a value. Part fields: name (required, referenced as {name} in card_state_format), entity (default = card entity), attribute (omit or 'state' = entity state), decimals/format/multiply/prefix/suffix (format: state = the state as HA displays it, translated), average_hours (show the mean over that many hours instead of the live value; on a Wh counter, the mean power — a fridge's day, not its 0 W pause), text_color + _js/_map/_thresholds and background_color + _js/_map/_thresholds (background renders as an inline chip; variants key on the part's RAW value), condition_js. With auto_contrast on the entry, a part with only a background derives a readable text colour."
               selector:
                 object: {}
             card_state_format:
@@ -2908,7 +3301,7 @@ smart_icons:
                 entity: {}
             sparkline_hours:
               label: Sparkline Hours
-              description: History window in hours (default 24).
+              description: "History window in hours (default 24). From 72 hours (3 days) up the chart reads Home Assistant's hourly statistics, so week and month windows stay fast."
               selector:
                 number:
                   min: 1
@@ -2921,7 +3314,7 @@ smart_icons:
                 text: {}
             sparkline_style:
               label: Sparkline Style
-              description: Area = flat fill under the curve. Gradient = fill fading to transparent toward the bottom. Line = stroke only, no fill (opacity defaults to 0.8 instead of 0.3).
+              description: "Area = flat fill under the curve. Gradient = fill fading to transparent toward the bottom. Line = stroke only, no fill (opacity defaults to 0.8 instead of 0.3). Bars = one column per time slot (60 across the window). Timeline = on/off bands for a binary sensor, switch, climate or any entity: coloured where it was active (on, open, heating, home, a number above 0)."
               default: area
               selector:
                 select:
@@ -2932,10 +3325,14 @@ smart_icons:
                       value: gradient
                     - label: Line
                       value: line
+                    - label: Bars
+                      value: bar
+                    - label: On/off timeline
+                      value: timeline
                   mode: dropdown
             sparkline_agg:
               label: Sparkline Aggregation
-              description: Which value represents each chart bucket (the window is downsampled to 60). Average smooths spikes away; Max / Min preserve peaks / dips (power sensors); Last keeps the newest sample.
+              description: "Which value represents each chart bucket (the window is downsampled to 60). Average smooths spikes away; Max / Min preserve peaks / dips (power sensors); Last keeps the newest sample. Total per period = one bar per hour (per day from 3 days up) of what an energy or other total sensor added — use with Bars."
               default: mean
               selector:
                 select:
@@ -2948,6 +3345,8 @@ smart_icons:
                       value: min
                     - label: Last
                       value: last
+                    - label: Total per period
+                      value: sum
                   mode: dropdown
             sparkline_smooth:
               label: Sparkline Smoothing
@@ -2959,6 +3358,11 @@ smart_icons:
               description: Chart color (default grey). Any CSS colour works — theme names and var(--...) are resolved to a concrete hex at render time. Legacy [r,g,b] values keep working.
               selector:
                 ui_color: {}
+            sparkline_color_stops:
+              label: Sparkline Color Stops
+              description: "Colour the chart by value: From (sensor value) / color rows, blended smoothly between stops — e.g. blue when cold, red when hot. Takes precedence over the static color."
+              selector:
+                object: {}
             sparkline_height:
               label: Sparkline Height
               description: "How much of the card height the chart band occupies, in percent (default 35). 100 = full-height curves."
@@ -2998,20 +3402,35 @@ smart_icons:
                   mode: box
             sparkline_opacity:
               label: Sparkline Opacity
-              description: Fill opacity of the chart area (default 0.3; line style 0.8).
+              description: Fill opacity of the chart area (default 0.3; line style 0.8, bars 0.5).
               selector:
                 number:
                   min: 0
                   max: 1
                   step: 0.05
                   mode: slider
+            sparkline_dot:
+              label: Sparkline Current Value Dot
+              description: Mark the newest value with a dot at the chart's right end.
+              selector:
+                boolean: {}
+            sparkline_extrema:
+              label: Sparkline Min / Max
+              description: Dashed lines at the window's lowest and highest value, labelled with the value and unit.
+              selector:
+                boolean: {}
+            sparkline_reference:
+              label: Sparkline Reference
+              description: "A long-dashed line at a fixed value, an entity's state, or an attribute as entity_id.attribute — e.g. 60, or climate.bedroom.temperature for the target temperature. The chart's range stretches to include it. An attribute of an entity that is off (an AC switched off) is not drawn."
+              selector:
+                text: {}
             # ── Animation ──
             effect:
               label: Animation Effect
               description: Static animation effect for the icon. Empty = no animation.
               selector:
                 select:
-                  options:
+                  options: &effect_options
                     - label: Pulse (gentle scaling)
                       value: pulse
                     - label: Glow (soft light effect)
@@ -3032,6 +3451,10 @@ smart_icons:
                       value: flip
                     - label: Blink (on/off flashing)
                       value: blink
+                    - label: Heartbeat (double beat, then rest)
+                      value: heartbeat
+                    - label: Ring (bell swing that settles)
+                      value: ring
                   multiple: false
                   custom_value: false
                   mode: dropdown
@@ -3126,6 +3549,16 @@ smart_icons:
                       value: saturate(0.2)
                     - label: Darken
                       value: brightness(0.5)
+            tap_feedback:
+              label: Tap Feedback
+              description: Spin a loading icon after a tap until the entity reports back. For slow devices like a garage door or a cover.
+              selector:
+                boolean: {}
+            tap_feedback_timeout:
+              label: Tap Feedback Timeout
+              description: Give up after this long. Seconds, or a duration like 30s / 1m. Default 10s.
+              selector:
+                text: {}
             # ── Advanced ──
             title:
               label: Tooltip
@@ -3169,26 +3602,14 @@ smart_icons:
                 text: {}
             target:
               label: Target Container
-              description: Where to place this badge (Whole Card = corner of the card; use positive offsets there)
+              description: "Where to place this badge (Whole Card = corner of the card; use positive offsets there). Other sub-buttons: type button_N, as for icons."
               default: main_icon
               required: true
               selector:
                 select:
-                  options:
-                    - label: Main Icon
-                      value: main_icon
-                    - label: Whole Card
-                      value: card
-                    - label: Sub-button 1
-                      value: button_1
-                    - label: Sub-button 2
-                      value: button_2
-                    - label: Sub-button 3
-                      value: button_3
-                    - label: Sub-button 4
-                      value: button_4
+                  options: *target_options
                   multiple: false
-                  custom_value: false
+                  custom_value: true
                   mode: "dropdown"
             targets:
               label: Multiple Targets
@@ -3490,27 +3911,8 @@ smart_icons:
               description: Optional animation for the badge. Empty = no animation.
               selector:
                 select:
-                  options:
-                    - label: Pulse
-                      value: pulse
-                    - label: Glow
-                      value: glow
-                    - label: Rotate
-                      value: rotate
-                    - label: Spin
-                      value: spin
-                    - label: Float
-                      value: float
-                    - label: Zoom
-                      value: zoom
-                    - label: Shake
-                      value: shake
-                    - label: Vibrate
-                      value: vibrate
-                    - label: Flip
-                      value: flip
-                    - label: Blink
-                      value: blink
+                  # Same list as the icon effect: one list, so they cannot drift.
+                  options: *effect_options
                   multiple: false
                   custom_value: false
                   mode: dropdown
@@ -3578,6 +3980,13 @@ smart_icons:
           description_field: target
     - type: heading
       heading: Advanced
+    - name: short_time
+      label: Short times
+      description: >-
+        The card's state line says "4h ago" instead of "4 hours ago".
+        Needs show_last_changed or show_last_updated.
+      selector:
+        boolean: {}
     - name: defaults
       label: Defaults
       description: >-
