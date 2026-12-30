@@ -1153,7 +1153,7 @@ person_card:
               style:
                 .: >
                   {% if int(states("sensor.home_[[person]]_distance"), 0) >=
-                  state_attr("zone.home", "radius") * 3.281  %}
+                  state_attr("zone.home", "radius") * 3.281 %}
                     {% set color = "grey" %}
                     {% if is_state(config.entity, "towards") %}
                       {% set color = "green" %}
@@ -1169,7 +1169,6 @@ person_card:
                     right: 2px;
                     font-size: 12px;
                   }
-
                   {% endif %}
     extra_styles: |
       [[[
@@ -1195,7 +1194,26 @@ person_card_simple:
     tap_action:
       action: none
     variables:
+      stat_items:
+        - entity: person.[[person]]
+          type: text
+          format: localized
       chips:
+        - type: conditional
+          conditions:
+            - entity: sensor.[[phone_base]]_[[person]]_do_not_disturb_sensor
+              state_not: unavailable
+            - entity: sensor.[[phone_base]]_[[person]]_do_not_disturb_sensor
+              state_not: unknown
+            - entity: sensor.[[phone_base]]_[[person]]_do_not_disturb_sensor
+              state_not: 'off'
+          chip:
+            type: template
+            entity: sensor.[[phone_base]]_[[person]]_do_not_disturb_sensor
+            icon: mdi:minus-circle
+            icon_color: amber
+            tap_action:
+              action: none
         - type: conditional
           conditions:
             - entity: person.[[person]]
@@ -1252,7 +1270,8 @@ person_card_simple:
                     top: -2px;
                     right: 2px;
                     font-size: 12px;
-                  } {% endif %}
+                  }
+                  {% endif %}
     extra_styles: |
       [[[
         let color = '';
@@ -1646,6 +1665,16 @@ remote:
           next_button: true
         sub_button:
           main:
+            - entity: script.find_remote
+              name: Shield
+              icon: mdi:remote
+              show_background: false
+              tap_action:
+                action: perform-action
+                perform_action: script.find_remote
+                target: {}
+                data:
+                  media_player: '[[shield_entity]]'
             - entity: '[[media_entity]]'
               name: Volume
               icon: mdi:volume-high
@@ -1655,18 +1684,6 @@ remote:
                   entity: '[[media_entity]]'
                   state_not: 'off'
               state_content: volume_level
-            - entity: script.find_remote
-              name: Shield
-              icon: mdi:remote
-              show_background: false
-              tap_action:
-                action: none
-              hold_action:
-                action: perform-action
-                perform_action: script.find_remote
-                target: {}
-                data:
-                  media_player: '[[shield_entity]]'
           bottom: []
         modules: []
         styles: |-
