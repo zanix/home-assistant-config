@@ -921,7 +921,6 @@ Material Design 3 Theme for Home Assistant
 - 📅 Garbage Collection Event Generator
 - 📅 Grow Light On/Off 🚫
 - 📅 Living Room Fan On/Off
-- 📅 Main Bedroom Fan On/Off
 - 📅 Update KidsChore UI Helpers
 - 📋 [Controller] Ikea Remote Main Bedroom
 - 📋 [Inovelli] Amy Office Switch
@@ -972,6 +971,7 @@ Material Design 3 Theme for Home Assistant
 - 🚦 Joshua Office Light Switch Status 🚫
 - 🚦 Outside Entry Light Switch Status
 - 🚦 Outside Garage Light Switch Status
+- 🛏️ Main Bedroom Fan (Bed Presence)
 - 🤖 Robot Vacuum Error
 - 🧺 Dryer Notifications
 - 🧺 Washer Notifications

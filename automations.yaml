@@ -261,7 +261,6 @@
       elif source in ['Spotify', 'Prism'] -%}\n  surround\n{%- else -%}\n  standard\n{%-
       endif -%}"
   mode: restart
-  max_exceeded: silent
 - id: '1665685997408'
   alias: ⏯ Main Bedroom Media Off
   description: Automatically turn off the Media Center in the Main Bedroom
@@ -5536,77 +5535,41 @@
         action: fan.turn_off
   mode: single
 - id: '1699834405375'
-  alias: "\U0001F4C5 Main Bedroom Fan On/Off"
-  description: ''
+  alias: "\U0001F6CF️ Main Bedroom Fan (Bed Presence)"
+  description: Turns ceiling fan on when bed is occupied and off after bed clears.
   triggers:
-  - trigger: schedule.block_started
-    target:
-      entity_id: schedule.main_bedroom_fan
-    options:
-      behavior: each
-      for: 00:00:00
-    id: 'on'
-  - trigger: schedule.block_ended
-    target:
-      entity_id: schedule.main_bedroom_fan
-    options:
-      behavior: each
-      for: 00:00:00
-    id: 'off'
+  - trigger: state
+    entity_id: binary_sensor.bed_presence_f56148_bed_occupied_either
+    to: 'on'
+    for:
+      minutes: 1
+    id: occupied
+  - trigger: state
+    entity_id: binary_sensor.bed_presence_f56148_bed_occupied_either
+    to: 'off'
+    for:
+      minutes: 5
+    id: cleared
   conditions: []
   actions:
   - choose:
     - conditions:
       - condition: trigger
-        id:
-        - 'on'
+        id: occupied
       sequence:
-      - wait_for_trigger:
-        - trigger: occupancy.detected
-          target:
-            entity_id: binary_sensor.bed_presence_f56148_bed_occupied_either
-          options:
-            behavior: each
-            for:
-              hours: 0
-              minutes: 0
-              seconds: 30
-        continue_on_timeout: true
-        timeout:
-          hours: 1
-          minutes: 0
-          seconds: 0
       - action: fan.turn_on
-        metadata: {}
         target:
           entity_id: fan.main_bedroom_ceiling
         data:
           percentage: 25
     - conditions:
       - condition: trigger
-        id:
-        - 'off'
+        id: cleared
       sequence:
-      - wait_for_trigger:
-        - trigger: occupancy.cleared
-          target:
-            entity_id: binary_sensor.bed_presence_f56148_bed_occupied_either
-          options:
-            behavior: each
-            for:
-              hours: 0
-              minutes: 0
-              seconds: 30
-        continue_on_timeout: true
-        timeout:
-          hours: 1
-          minutes: 0
-          seconds: 0
-      - target:
+      - action: fan.turn_off
+        target:
           entity_id: fan.main_bedroom_ceiling
-        action: fan.turn_off
-        data: {}
-  mode: single
+  mode: restart
 - id: '1748056193923'
   alias: "\U0001F4C5 Update KidsChore UI Helpers"
   description: ''
