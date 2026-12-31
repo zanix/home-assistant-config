@@ -950,7 +950,7 @@ Material Design 3 Theme for Home Assistant
 - 🔔 Doorbell Object or Ring
 - 🔔 Doorbell Ring
 - 🔔 Doorbell Stream
-- 🔔 Frigate Doorbell - Event Handler 🚫
+- 🔔 Frigate Doorbell - Event Handler
 - 🔔 Frigate Doorbell - Object Seen
 - 🔔 Reolink Doorbell - Object Seen 🚫
 - 🔥 Fireplace: Flame Modulation on Temperature

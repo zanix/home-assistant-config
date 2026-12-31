@@ -6550,16 +6550,19 @@
   alias: "\U0001F514 Doorbell Object or Ring"
   description: Activity when an object is detected or rung at night
   triggers:
-  - entity_id:
+  - trigger: state
+    entity_id:
     - binary_sensor.doorbell_visitor
+    from:
+    - 'off'
     to:
     - 'on'
-    trigger: state
-  - event_type: custom_frigate_doorbell_object
+    id: ring
+  - trigger: event
+    event_type: custom_frigate_doorbell_object
     event_data:
       action: initial
-      label: Person
-    trigger: event
+    id: person
   conditions:
   - condition: or
     conditions:
@@ -6569,20 +6572,23 @@
     - condition: sun
       before: sunrise
       before_offset: -01:00:00
+  - condition: template
+    value_template: '{{ trigger.id == ''ring'' or ''Person'' in trigger.event.data.label
+      }}'
   actions:
-  - data:
+  - action: light.turn_on
+    data:
       brightness_pct: 80
     target:
       entity_id: light.outside_entry
-    action: light.turn_on
   - delay:
       minutes: 5
-  - data:
+  - action: light.turn_on
+    data:
       transition: 180
-      brightness_pct: 8
+      brightness_pct: 1
     target:
       entity_id: light.outside_entry
-    action: light.turn_on
   mode: restart
 - id: '1798700641069'
   alias: "\U0001F514 Doorbell Stream"
@@ -6905,7 +6911,7 @@
   - trigger: event
     event_type: mobile_app_notification_action
     event_data:
-      action: silence-{{ this.entity_id }}
+      action: silence-doorbell
     id: silence
   - trigger: event
     event_type: hass_agent_notifications
@@ -7017,7 +7023,7 @@
             title: Snapshot
             uri: '{{ attachment }}'
             icon: ''
-          - action: silence-{{ this.entity_id }}
+          - action: silence-doorbell
             title: Silence ({{ silence_timer }}min)
             icon: ''
             destructive: true
@@ -7034,22 +7040,17 @@
           objects: '{{ event[''after''][''data''][''objects''] }}'
           sub_labels: '{{ event[''after''][''data''][''sub_labels''] }}'
           label: "{% if update_sub_label %}\n  {% set data = namespace(labels=[])
-            %}\n  {% if labels|length %}\n    {% for obj in objects|select('in', labels)
-            %}\n      {% if \"-verified\" in obj %}\n      {% else %}\n        {%
-            set data.labels = data.labels + [obj] %}\n      {% endif %}\n    {% endfor
-            %} {% set data.labels = data.labels + sub_labels %}\n    {% set names
-            = namespace(list=[]) %}{% for l in data.labels | unique | list | sort
-            %}{% set names.list = names.list + (l | title) %}{% endfor %}{{ names.list
-            | join(\", \") }}\n  {% else %}\n    {% for obj in objects %}\n      {%
-            if \"-verified\" in obj %}\n      {% else %}\n        {% set data.labels
-            = data.labels + [obj] %}\n      {% endif %}\n    {% endfor %} {% set data.labels
-            = data.labels + sub_labels %}\n    {% set names = namespace(list=[]) %}{%
-            for l in data.labels | unique | list | sort %}{% set names.list = names.list
-            + (l | title) %}{% endfor %}{{ names.list | join(\", \") }}\n  {% endif
-            %}\n{% else %}\n  {% set names = namespace(list=[]) %}{% for l in objects
-            | list %}{% set names.list = names.list + (l | title) %}{% endfor %}{{
-            names.list | join(\", \") }}\n{% endif %}"
-          title: ''
+            %}\n  {% set source_objects = objects | select('in', labels) if labels
+            | length else objects %}\n  {% for obj in source_objects %}\n    {% if
+            \"-verified\" not in obj %}\n      {% set data.labels = data.labels +
+            [obj] %}\n    {% endif %}\n  {% endfor %}\n  {% set data.labels = data.labels
+            + (sub_labels | default([], true)) %}\n  {% set names = namespace(list=[])
+            %}\n  {% for l in data.labels | unique | sort %}\n    {% set names.list
+            = names.list + [l | title] %}\n  {% endfor %}\n  {{ names.list | join(\",
+            \") }}\n{% else %}\n  {% set names = namespace(list=[]) %}\n  {% for l
+            in objects | list %}\n    {% set names.list = names.list + [l | title]
+            %}\n  {% endfor %}\n  {{ names.list | join(\", \") }}\n{% endif %}"
+          title: '{{ camera_name }} {{ label }}'
           message: A {{ label }} {{ 'was detected' }} on the {{ camera_name }} camera.
           icon: '{{''mdi:account-outline'' if label == ''Person'' else ''mdi:dog''
             if label == ''Dog'' else ''mdi:cat'' if label == ''Cat'' else ''mdi:car''
@@ -7069,7 +7070,7 @@
             title: Snapshot
             uri: '{{ attachment }}'
             icon: ''
-          - action: silence-{{ this.entity_id }}
+          - action: silence-doorbell
             title: Silence ({{ silence_timer }}min)
             icon: ''
             destructive: true
@@ -7082,28 +7083,29 @@
           - action: logbook.log
             data_template:
               name: Frigate Notification
-              message: "DEBUG:\n  Info:\n    FPS: {{fps}},\n    Frigate Review id:
-                {{review_id}},\n    Frigate Detections: {{detections}}\n    Objects:
-                {{label}},\n    Sub Labels: {{sub_labels | join(', ')}}\n  Config:\n
-                \   Camera(formatted): {{camera}} ({{camera_name}}),\n    Base URL:
-                {{'REDACTED' if base_url and redacted else base_url}},\n    Alert
-                Once: {{alert_once}},\n    Final_Update (delay): {{final_update}}
-                ({{final_delay}})s,\n    Attachment: {{attachment if not redacted
-                or not base_url else attachment |replace(base_url, 'REDACTED')}}\n
-                \   Cooldown: {{cooldown}}s,\n    Initial Delay: {{initial_delay}}s,\n
-                \   Sound: {{sound}},\n    Volume: {{ iif(sound == 'none', 0, volume)
-                }}\n    Android Auto: {{android_auto}},\n    Tag: {{ id }},\n    Group:
-                {{group}},\n    Channel: {{channel}},\n    Sticky: {{sticky}},\n    Title:
-                {{title}},\n    Message: {{message}},\n    Icon: {{icon}}\n    Actions:
-                {{ actions | tojson }}\n  Filters:\n    Severity:\n      Required
-                Severity: {{input_severity}},\n      TEST: {{'PASS' if severity_satisfied
-                else 'FAIL'}} - {{severity}}\n    Zones:\n      Entered Zones: {{after_zones}},\n
-                \   Required objects:\n      Input: {{labels}},\n      Objects: {{objects}}\n
-                \   Disabled times: {{disable_times}},\n    State Filter:\n      State
-                Filter on: {{ iif(state_entities | list | count > 0, 'True', 'False')
-                }},\n      State Filter Entity: {{ state_entities | tojson }},\n      Required
-                States: {{ states_filter | join(', ') }},\n      TEST: {{'PASS' if
-                state_satisfied else 'FAIL' }},\n"
+              message: "DEBUG:\n  - Info:\n    - FPS: {{fps}}\n    - Frigate Review
+                id: {{review_id}}\n    - Frigate Detections: {{detections}}\n    -
+                Objects: {{label}}\n    - Sub Labels: {{ sub_labels | default([],
+                true) | join(', ') }}\n  - Config:\n    - Camera(formatted): {{camera}}
+                ({{camera_name}})\n    - Base URL: {{'REDACTED' if base_url and redacted
+                else base_url}}\n    - Alert Once: {{alert_once}}\n    - Final_Update
+                (delay): {{final_update}} ({{final_delay}})s\n    - Attachment: {{attachment
+                if not redacted or not base_url else attachment |replace(base_url,
+                'REDACTED')}}\n    - Cooldown: {{cooldown}}s\n    - Initial Delay:
+                {{initial_delay}}s\n    - Sound: {{sound}}\n    - Volume: {{ iif(sound
+                == 'none', 0, volume) }}\n    - Android Auto: {{android_auto}}\n    -
+                Tag: {{ id }}\n    - Group: {{group}}\n    - Channel: {{channel}}\n
+                \   - Sticky: {{sticky}}\n    - Title: {{title}}\n    - Message: {{message}}\n
+                \   - Icon: {{icon}}\n    - Actions: {{ actions | tojson }}\n  - Filters:\n
+                \   - Severity:\n      - Required Severity: {{input_severity}}\n      -
+                TEST: {{'PASS' if severity_satisfied else 'FAIL'}} - {{severity}}\n
+                \   - Zones:\n      - Entered Zones: {{after_zones}}\n    - Required
+                objects:\n      - Input: {{labels}}\n      - Objects: {{objects}}\n
+                \   - Disabled times: {{disable_times}}\n    - State Filter:\n      -
+                State Filter on: {{ iif(state_entities | list | count > 0, 'True',
+                'False') }}\n      - State Filter Entity: {{ state_entities | tojson
+                }}\n      - Required States: {{ states_filter | join(', ') }}\n      -
+                TEST: {{'PASS' if state_satisfied else 'FAIL' }}\n"
       - choose:
         - conditions:
           - alias: Severity Filter
@@ -7171,29 +7173,23 @@
                 \   states(entity) in states_filter\n    and (as_timestamp(now())
                 - as_timestamp(states[entity].last_changed)) | int / 60 > time\n  -%}\n
                 \ {%- set state_filter.allow = state_filter.allow + [state] -%}\n{%-
-                endfor -%} {{ iif(state_filter.allow | reject | first | default(true),
-                'PASS', 'FAIL') }}"
+                endfor -%} {{ false not in state_filter.allow }}"
               before_sub_labels: '{{ sub_labels }}'
               sub_labels: '{{ event[''after''][''data''][''sub_labels''] | default([])
                 }}'
               label: "{% if update_sub_label %}\n  {% set data = namespace(labels=[])
-                %}\n  {% if labels|length %}\n    {% for obj in objects|select('in',
-                labels) %}\n      {% if \"-verified\" in obj %}\n      {% else %}\n
-                \       {% set data.labels = data.labels + [obj] %}\n      {% endif
-                %}\n    {% endfor %} {% set data.labels = data.labels + sub_labels
-                %}\n    {% set names = namespace(list=[]) %}{% for l in data.labels
-                | unique | list | sort %}{% set names.list = names.list + (l | title)
-                %}{% endfor %}{{ names.list | join(\", \") }}\n  {% else %}\n    {%
-                for obj in objects %}\n      {% if \"-verified\" in obj %}\n      {%
-                else %}\n        {% set data.labels = data.labels + [obj] %}\n      {%
-                endif %}\n    {% endfor %} {% set data.labels = data.labels + sub_labels
-                %}\n    {% set names = namespace(list=[]) %}{% for l in data.labels
-                | unique | list | sort %}{% set names.list = names.list + (l | title)
-                %}{% endfor %}{{ names.list | join(\", \") }}\n  {% endif %}\n{% else
-                %}\n  {% set names = namespace(list=[]) %}{% for l in objects | list
-                %}{% set names.list = names.list + (l | title) %}{% endfor %}{{ names.list
+                %}\n  {% set source_objects = objects | select('in', labels) if labels
+                | length else objects %}\n  {% for obj in source_objects %}\n    {%
+                if \"-verified\" not in obj %}\n      {% set data.labels = data.labels
+                + [obj] %}\n    {% endif %}\n  {% endfor %}\n  {% set data.labels
+                = data.labels + (sub_labels | default([], true)) %}\n  {% set names
+                = namespace(list=[]) %}\n  {% for l in data.labels | unique | sort
+                %}\n    {% set names.list = names.list + [l | title] %}\n  {% endfor
+                %}\n  {{ names.list | join(\", \") }}\n{% else %}\n  {% set names
+                = namespace(list=[]) %}\n  {% for l in objects | list %}\n    {% set
+                names.list = names.list + [l | title] %}\n  {% endfor %}\n  {{ names.list
                 | join(\", \") }}\n{% endif %}"
-              title: ''
+              title: '{{ camera_name }} {{ label }}'
               message: A {{ label }} {{ 'was detected' }} on the {{ camera_name }}
                 camera.
               sub_label_updated: '{{ update_sub_label and sub_labels != before_sub_labels
@@ -7214,7 +7210,7 @@
                 title: Snapshot
                 uri: '{{ attachment }}'
                 icon: ''
-              - action: silence-{{ this.entity_id }}
+              - action: silence-doorbell
                 title: Silence ({{ silence_timer }}min)
                 icon: ''
                 destructive: true
@@ -7227,33 +7223,34 @@
               - action: logbook.log
                 data_template:
                   name: Frigate Notification
-                  message: "DEBUG (in loop):\n  Send Notification: {{state_satisfied
+                  message: "DEBUG (in loop):\n  - Send Notification: {{state_satisfied
                     and severity_satisfied and ((final_update and type == 'end') or
                     (severity_updated or zone_updated or object_updated or sub_label_updated))
-                    }}\n  Info:\n    Sub Label: {{sub_labels}},\n    Image: \"{{attachment
+                    }}\n  - Info:\n    - Sub Label: {{sub_labels}}\n    - Image: \"{{attachment
                     if not redacted or not base_url else attachment |replace(base_url,
-                    'REDACTED')}}\"\n    Title: {{title}}\n    Message: {{message}}\n
-                    \   iOS sound: {{'disabled by alert once' if alert_once else 'Silent'
-                    if silent_update else sound}},\n    Android Sound: {{'disabled
-                    by alert once' if alert_once else 'enabled'}}\n    Actions: {{
-                    actions }}\n  Triggers:\n    New Snapshot: False (not functional
-                    with reviews)\n    Severity Changed: {{severity_updated}},\n    Object
-                    changed: {{object_updated}},\n    Zones Changed: {{'True' if entered_new_zones
-                    else 'False'}},\n    Sublabel changed: {{ sub_label_updated }}{{'
-                    - Disabled' if not update_sub_label}},\n    Final Update: {{final_update
-                    and type == 'end'}}\n  Conditions:\n    Filters:\n      Severity:\n
-                    \       Required Severity: {{input_severity}}\n        TEST: {{'PASS'
-                    if severity_satisfied else 'FAIL'}} - {{severity}},\n      Zones:\n
-                    \       Last Zones: {{ last_zones | list | length }} - {{last_zones}},\n
-                    \       New Zones: {{ after_zones | list | length }} - {{after_zones}},\n
-                    \     Object Filter:\n        Input: {{labels}},\n        Objects:
-                    {{objects}},\n      Time Filter:\n        Disabled times: {{disable_times}},\n
-                    \       TEST: {{'PASS' if now().hour not in disable_times else
-                    'FAIL'}}\n      State Filter:\n        State filter on: {{ iif(state_entities
-                    | list | count > 0, 'True', 'False') }},\n        State filter
-                    entity: {{ state_entities | tojson }},\n        Required States:
-                    {{ states_filter | join(', ') }},\n        TEST: {{'PASS' if state_satisfied
-                    else 'FAIL'}},\n"
+                    'REDACTED')}}\"\n    - Title: {{title}}\n    - Message: {{message}}\n
+                    \   - iOS sound: {{'disabled by alert once' if alert_once else
+                    'Silent' if silent_update else sound}}\n    - Android Sound: {{'disabled
+                    by alert once' if alert_once else 'enabled'}}\n    - Actions:
+                    {{ actions }}\n  - Triggers:\n    - New Snapshot: False (not functional
+                    with reviews)\n    - Severity Changed: {{severity_updated}}\n
+                    \   - Object changed: {{object_updated}}\n    - Zones Changed:
+                    {{'True' if entered_new_zones else 'False'}}\n    - Sublabel changed:
+                    {{ sub_label_updated }}{{' - Disabled' if not update_sub_label}}\n
+                    \   - Final Update: {{final_update and type == 'end'}}\n  - Conditions:\n
+                    \   - Filters:\n      - Severity:\n        - Required Severity:
+                    {{input_severity}}\n        - TEST: {{'PASS' if severity_satisfied
+                    else 'FAIL'}} - {{severity}}\n      - Zones:\n        - Last Zones:
+                    {{ last_zones | list | length }} - {{last_zones}}\n        - New
+                    Zones: {{ after_zones | list | length }} - {{after_zones}}\n      -
+                    Object Filter:\n        - Input: {{labels}}\n        - Objects:
+                    {{objects}}\n      - Time Filter:\n        - Disabled times: {{disable_times}}\n
+                    \       - TEST: {{'PASS' if now().hour not in disable_times else
+                    'FAIL'}}\n      - State Filter:\n        - State filter on: {{
+                    iif(state_entities | list | count > 0, 'True', 'False') }}\n        -
+                    State filter entity: {{ state_entities | tojson }}\n        -
+                    Required States: {{ states_filter | join(', ') }}\n        - TEST:
+                    {{'PASS' if state_satisfied else 'FAIL'}}\n"
           - choose:
             - conditions:
               - and:
@@ -7366,8 +7363,7 @@
       time in state_entities.items() -%}\n  {%- set state =\n    states(entity) in
       states_filter\n    and (as_timestamp(now()) - as_timestamp(states[entity].last_changed))
       | int / 60 > time\n  -%}\n  {%- set state_filter.allow = state_filter.allow
-      + [state] -%}\n{%- endfor -%} {{ iif(state_filter.allow | reject | first | default(true),
-      'PASS', 'FAIL') }}"
+      + [state] -%}\n{%- endfor -%} {{ false not in state_filter.allow }}"
     before_zones: '{{ trigger.payload_json[''before''][''data''][''zones''] if trigger.id
       in [''frigate-event'', ''genai-event''] }}'
     after_zones: '{{ trigger.payload_json[''after''][''data''][''zones''] if trigger.id
