@@ -15,11 +15,11 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6136 |
-| Sensors        | 2072 |
-| Binary Sensors | 546 |
+| All Entities   | 6184 |
+| Sensors        | 2069 |
+| Binary Sensors | 562 |
 | Lights         | 94 |
-| Switches       | 879 |
+| Switches       | 886 |
 
 ## Add-ons
 
@@ -813,7 +813,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>159 Automations</summary>
+<details><summary>160 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -950,9 +950,10 @@ Material Design 3 Theme for Home Assistant
 - 🔒 Lock Doors when Away
 - 🔔 Doorbell Object or Ring
 - 🔔 Doorbell Ring
+- 🔔 Doorbell Stream
 - 🔔 Frigate Doorbell - Event Handler 🚫
-- 🔔 Frigate Doorbell - Object Seen 🚫
-- 🔔 Reolink Doorbell - Object Seen
+- 🔔 Frigate Doorbell - Object Seen
+- 🔔 Reolink Doorbell - Object Seen 🚫
 - 🔥 Fireplace: Flame Modulation on Temperature
 - 🔥 Fireplace: Safety Auto-Shutoff Timer
 - 🔥 Fireplace: Sync Thermostat Mode

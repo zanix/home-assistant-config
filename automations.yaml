@@ -6594,7 +6594,8 @@
     trigger: state
   - event_type: custom_frigate_doorbell_object
     event_data:
-      object: person
+      action: initial
+      label: Person
     trigger: event
   conditions:
   - condition: or
@@ -6620,6 +6621,27 @@
       entity_id: light.outside_entry
     action: light.turn_on
   mode: restart
+- id: '1798700641069'
+  alias: "\U0001F514 Doorbell Stream"
+  description: Triggers a camera stream for LNXLink computers
+  triggers:
+  - trigger: mqtt
+    options:
+      topic: lnxlink/+/monitor_controls/notify/button_press
+      payload: Stream
+      value_template: '{{ value_json.get("button", "") }}'
+  conditions: []
+  actions:
+  - variables:
+      base_url: '{{ states("input_text.external_url") }}'
+      stream: lovelace/doorbell-camera
+  - action: script.lnklink_launch
+    metadata: {}
+    data:
+      command: '{{ base_url }}/{{ stream }}'
+      computer:
+      - '{{ trigger.topic.split(''/'')[1] }}'
+  mode: single
 - id: '1665688080710'
   alias: "\U0001F514 Doorbell Ring"
   description: Actions when the ring doorbell is pressed
@@ -6632,12 +6654,6 @@
     - 'on'
     trigger: state
     id: ring
-  - trigger: mqtt
-    id: stream
-    options:
-      topic: lnxlink/+/monitor_controls/notify/button_press
-      payload: Stream
-      value_template: '{{ value_json.button }}'
   conditions: []
   actions:
   - variables:
@@ -6647,8 +6663,8 @@
       color: '#e91e63'
       icon: local/icons/doorbell-video.png
       tag: doorbell-alert
-      camera: camera.doorbell_clear
-      base_url: '{{ state_attr("sensor.hass_config", "external_url") }}'
+      camera: camera.doorbell
+      base_url: '{{ states("input_text.external_url") }}'
       stream: lovelace/doorbell-camera
       volume: '{{ iif(is_state("schedule.quiet_hours", "on"), 40, 90) }}'
       player: media_player.universal_living_room
@@ -6664,17 +6680,6 @@
         uri: '{{ stream }}'
       start: '{{ as_timestamp(now()) }}'
   - choose:
-    - conditions:
-      - condition: trigger
-        id:
-        - stream
-      sequence:
-      - action: script.lnklink_launch
-        metadata: {}
-        data:
-          command: '{{ base_url }}/{{ stream }}'
-          computer:
-          - '{{ trigger.topic.split(''/'')[1] }}'
     - conditions:
       - condition: trigger
         id:
@@ -6815,58 +6820,81 @@
   alias: "\U0001F514 Frigate Doorbell - Event Handler"
   description: Sends notifications when an object is detected on the Doorbell camera
   triggers:
-  - event_type: custom_frigate_doorbell_object
-    id: initial
-    trigger: event
-  - event_type: custom_frigate_doorbell_object_update
-    id: update
-    trigger: event
+  - trigger: event
+    event_type: custom_frigate_doorbell_object
   conditions: []
   actions:
   - variables:
-      id: '{{ trigger.event.data.id }}'
-      camera_name: '{{ trigger.event.data.camera_name }}'
+      action: '{{ trigger.event.data.action }}'
+      label: '{{ trigger.event.data.label }}'
       title: '{{ trigger.event.data.title }}'
       message: '{{ trigger.event.data.message }}'
-      object: '{{ trigger.event.data.object }}'
-      label: '{{ trigger.event.data.label }}'
-      loitering: '{{ trigger.event.data.loitering | default(false) }}'
-      icon: '{{ trigger.event.data.icon }}'
+      notification_icon: '{{ trigger.event.data.notification_icon }}'
       image: '{{ trigger.event.data.image }}'
+      sound: '{{ trigger.event.data.sound }}'
       clip: '{{ trigger.event.data.clip }}'
-      actions: '{{ trigger.event.data.actions }}'
+      tag: '{{ trigger.event.data.tag }}'
+      group: '{{ trigger.event.data.group }}'
+      channel: '{{ trigger.event.data.channel }}'
+      sticky: '{{ trigger.event.data.sticky }}'
+      android_auto: '{{ trigger.event.data.android_auto }}'
+      actions: '{{ trigger.event.data.actions | default([]) }}'
       color: '#e91e63'
+      stream: lovelace/doorbell-camera
   - parallel:
     - if:
-      - condition: trigger
-        id:
-        - initial
+      - condition: template
+        value_template: '{{ action == "initial" }}'
       then:
-      - data:
+      - action: script.notify_speech
+        data:
           media_player:
           - media_player.living_room_speaker
           - media_player.family_room_speaker
           - media_player.office_speaker
-          message: A {{ label }} was detected at the front door.
-        action: script.notify_speech
-    - data:
+          message: '{{ message }}'
+      - if:
+        - condition: state
+          entity_id: light.wled_joshua_office_desk
+          state: 'on'
+        then:
+        - action: number.set_value
+          data:
+            value: '80'
+          target:
+            entity_id: number.wled_joshua_office_desk_speed
+        - action: light.turn_on
+          target:
+            entity_id: light.wled_joshua_office_desk
+          data:
+            effect: Phased
+        - delay:
+            seconds: 5
+        - action: light.turn_on
+          target:
+            entity_id: light.wled_joshua_office_desk
+          data:
+            effect: Solid
+    - action: script.notify_mobile
+      data:
         send_to: parents
         title: '{{ title }}'
         message: '{{ message }}'
-        notification_icon: '{{ icon }}'
+        notification_icon: '{{ notification_icon }}'
         color: '{{ color }}'
-        image: '{{ image }}?format=android'
-        group: '{{ camera_name }} Notification{{ '' Loitering'' if loitering }}'
-        tag: '{{ id }}{{ ''-loitering'' if loitering }}'
-        car_ui: true
-        interruption_level: critical
-        sticky: true
-        channel: Doorbell Motion
-        importance: high
-        url: lovelace/security#camera-doorbell
+        image: '{{ image }}'
+        notification_sound: '{{ sound }}'
+        group: '{{ group }}'
+        tag: '{{ tag }}'
+        car_ui: '{{ android_auto }}'
+        sticky: '{{ sticky }}'
+        channel: '{{ channel }}'
+        url: '{{ stream }}'
         actions: '{{ actions }}'
-      action: script.notify_mobile
-    - data:
+        interruption_level: critical
+        importance: high
+    - action: script.notify_hass_agent
+      data:
         entity:
         - media_player.nasya
         title: '{{ title }}'
@@ -6874,390 +6902,519 @@
         image: '{{ image }}'
         duration: 10
         actions: '{{ actions }}'
-      action: script.notify_hass_agent
-    - data:
+    - action: script.notify_lnxlink
+      data:
         computer:
         - erebus
         title: '{{ title }}'
         message: '{{ message }}'
-        image: '{{ image }}?format=android'
-        tag: '{{ id }}{{ ''-loitering'' if loitering }}'
+        image: '{{ image }}'
+        tag: '{{ tag }}'
         importance: critical
         actions:
+        - Stream
         - Silence Doorbell
-      action: script.notify_lnxlink
-    - data:
+    - action: script.notify_quickbars
+      data:
         title: '{{ title }}'
         message: '{{ message }}'
-        icon: '{{ icon }}'
-        image: '{{ image }}?format=android'
+        icon: '{{ notification_icon }}'
+        image: '{{ image }}'
         background_color: '{{ color }}'
         duration: 10
-        action_1_id: '{{ actions[2].action }}'
-        action_1_label: '{{ actions[2].title }}'
-      action: script.notify_quickbars
-    - if:
-      - condition: trigger
-        id:
-        - initial
-      then:
-      - if:
-        - condition: state
-          entity_id: light.wled_joshua_office_desk
-          state: 'on'
-        then:
-        - data:
-            value: '80'
-          target:
-            entity_id: number.wled_joshua_office_desk_speed
-          action: number.set_value
-        - target:
-            entity_id: light.wled_joshua_office_desk
-          data:
-            effect: Phased
-          action: light.turn_on
-        - delay:
-            seconds: 5
-        - target:
-            entity_id: light.wled_joshua_office_desk
-          data:
-            effect: Solid
-          action: light.turn_on
+        action_1_id: '{{ actions[2].action if actions | length > 2 else '''' }}'
+        action_1_label: '{{ actions[2].title if actions | length > 2 else '''' }}'
   mode: parallel
 - id: '1692245318569'
   alias: "\U0001F514 Frigate Doorbell - Object Seen"
   description: Sends a notification when an object is detected on a camera
   triggers:
-  - topic: frigate/events
+  - trigger: mqtt
+    topic: '{{mqtt_topic}}'
+    payload: new
+    value_template: '{{value_json[''type'']}}'
     id: frigate-event
-    payload: Doorbell/new
-    value_template: '{{ value_json[''after''][''camera''] }}/{{ value_json[''type'']
-      }}'
-    trigger: mqtt
-  - event_type: mobile_app_notification_action
+  - trigger: mqtt
+    topic: '{{mqtt_topic}}'
+    payload: genai
+    value_template: '{{value_json[''type'']}}'
+    id: genai-event
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: silence-{{ this.entity_id }}
+    id: silence
+  - trigger: event
+    event_type: hass_agent_notifications
     event_data:
       action: silence_doorbell
     id: silence
-    trigger: event
-  - event_type: hass_agent_notifications
-    event_data:
-      action: silence_doorbell
-    id: silence
-    trigger: event
-  - event_type: quickbars.action
+  - trigger: event
+    event_type: quickbars.action
     event_data:
       action_id: silence_doorbell
-    trigger: event
-  - topic: lnxlink/+/monitor_controls/notify/button_press
-    payload: Silence Doorbell
-    value_template: '{{ value_json.button }}'
-    trigger: mqtt
     id: silence
+  - trigger: mqtt
+    topic: lnxlink/+/monitor_controls/notify/button_press
+    payload: Silence Doorbell
+    value_template: '{{ value_json.get("button", "") }}'
+    id: silence
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id: silence
+    - condition: and
+      conditions:
+      - condition: trigger
+        id:
+        - frigate-event
+        - genai-event
+      - alias: Camera Match
+        condition: template
+        value_template: '{{ input_camera_name|select(''equalto'', camera)|list|length>0
+          }}'
+      - alias: Cooldown
+        condition: template
+        value_template: "{{ trigger.id == 'genai-event' or\n   not this.attributes.last_triggered
+          or\n   (now() - this.attributes.last_triggered).seconds > cooldown }}\n"
+      - alias: Disable Times
+        condition: template
+        value_template: '{{ not disable_times|length or not now().hour in disable_times|map(''int'')|list
+          }}'
   actions:
-  - variables:
-      camera: doorbell
-      camera_name: '{{ camera | title }}'
-      base_url: '{{ state_attr(''sensor.hass_config'', ''external_url'') }}'
-      stream: /lovelace/doorbell-camera
-      attachment: snapshot.jpg
-      alert_once: false
-      update_thumbnail: false
-      zones: []
-      zone_all: false
-      labels:
-      - person
-      - cat
-      - dog
-      disable_times: []
-      cooldown: 30
-      silence_timer: 30
-      loitering: false
-      loiter_timer: 0
-      fps: '{{ states(''sensor.'' + camera + ''_camera_fps'') | int(5) }}'
-      state_entities:
-        binary_sensor.front_door_contact: 2
-        binary_sensor.doorbell_visitor: 1
-      states_filter:
-      - 'off'
-      debug: false
   - choose:
     - alias: Silence New Object Notifications
       conditions:
       - condition: trigger
         id: silence
       sequence:
-      - parallel:
-        - variables:
-            title: Doorbell Motion Silenced
-            message: Motion notifications have been silenced for {{ silence_timer
-              }} minutes.
-            notification_icon: mdi:doorbell-video
-            color: '#e91e63'
-        - data:
-            send_to: parents
-            title: '{{ title }}'
-            message: '{{ message }}'
-            notification_icon: '{{ notification_icon }}'
-            color: '{{ color }}'
-            group: '{{ camera_name }} Notification'
-            car_ui: true
-            interruption_level: critical
-            channel: Doorbell Motion
-            importance: high
-            url: '{{ stream }}'
-          action: script.notify_mobile
-        - data:
-            entity:
-            - media_player.nasya
-            title: '{{ title }}'
-            message: '{{ message }}'
-          action: script.notify_hass_agent
-        - data:
-            computer:
-            - erebus
-            title: '{{ title }}'
-            message: '{{ message }}'
-            importance: critical
-          action: script.notify_lnxlink
-        - data:
-            title: '{{ title }}'
-            message: '{{ message }}'
-            icon: '{{ notification_icon }}'
-            background_color: '{{ color }}'
-          action: script.notify_quickbars
-      - target:
+      - alias: Fire Silenced notification
+        event: custom_frigate_doorbell_object
+        event_data:
+          action: silence
+          title: Doorbell Motion Silenced
+          message: Motion notifications have been silenced for {{ silence_timer }}
+            minutes.
+          notification_icon: spook:doorbell-video-off
+          group: Doorbell Notification
+          channel: Doorbell Motion
+          sticky: false
+          android_auto: '{{ android_auto }}'
+      - action: automation.turn_off
+        target:
           entity_id: '{{ this.entity_id }}'
         data:
           stop_actions: false
-        action: automation.turn_off
       - delay:
           minutes: '{{ silence_timer }}'
-      - target:
+      - action: automation.turn_on
+        target:
           entity_id: '{{ this.entity_id }}'
-        action: automation.turn_on
-        data: {}
+    - alias: GenAI Summary
+      conditions:
+      - condition: trigger
+        id: genai-event
+      - condition: template
+        value_template: '{{ filters_satisfied }}'
+      sequence:
+      - variables:
+          event: '{{ trigger.payload_json }}'
+          detections: '{{ event[''after''][''data''][''detections''] }}'
+          review_id: '{{ event[''after''][''id''] }}'
+          id: '{{ detections[0] }}'
+          metadata: '{{ event[''after''][''data''][''metadata''] | default({}) }}'
+          genai_title: '{{ metadata.title | default('''') }}'
+          genai_shortSummary: '{{ metadata.shortSummary | default('''') }}'
+          genai_threat_level: '{{ metadata.potential_threat_level | int(0) }}'
+          attachment: '{{base_url}}/api/frigate/notifications/{{id}}/snapshot.jpg'
+      - alias: Fire GenAI notification
+        event: custom_frigate_doorbell_object
+        event_data:
+          action: genai
+          title: '{{ ''Security Concern: '' if genai_threat_level == 2 else ''Needs
+            Review: '' if genai_threat_level == 1 else '''' }}{{ genai_title }}'
+          message: '{{ genai_shortSummary }}'
+          notification_icon: spook:doorbell-video-motion
+          image: '{{ attachment }}'
+          clip: '{{base_url}}/api/frigate/notifications/{{id}}/{{camera}}/clip.mp4'
+          tag: '{{ id }}'
+          group: '{{ camera_name }} Notification'
+          channel: Doorbell Motion
+          sticky: false
+          android_auto: '{{ android_auto }}'
+          actions:
+          - action: URI
+            title: Stream
+            uri: '{{base_url}}/api/camera_proxy_stream/camera.{{trigger.payload_json[''after''][''camera'']
+              | lower | replace(''-'',''_'')}}?token={{state_attr( ''camera.'' ~ camera,
+              ''access_token'')}}'
+            icon: ''
+          - action: URI
+            title: Snapshot
+            uri: '{{ attachment }}'
+            icon: ''
+          - action: silence-{{ this.entity_id }}
+            title: Silence ({{ silence_timer }}min)
+            icon: ''
+            destructive: true
     - alias: Frigate Event
       conditions:
       - condition: trigger
         id: frigate-event
-      - condition: template
-        value_template: '{{ is_state(this.entity_id, ''on'') }}'
-      - condition: template
-        value_template: '{{ not this.attributes.last_triggered or (now() - this.attributes.last_triggered).seconds
-          > cooldown }}'
-      - condition: template
-        value_template: '{{ not disable_times | length or not now().hour in disable_times
-          | map(''int'') | list }}'
       sequence:
       - variables:
           event: '{{ trigger.payload_json }}'
-          id: '{{ trigger.payload_json[''after''][''id''] }}'
-          object: '{{ trigger.payload_json[''after''][''label''] }}'
-          label: '{{ object | title }}'
-          entered_zones: '{{ trigger.payload_json[''after''][''entered_zones''] |
-            lower }}'
-          zone_multi_filter: '{{ zones | length and zone_all and entered_zones | length
-            and zones and zones | reject(''in'', entered_zones) | list | length ==
-            0 }}'
-          title: '{{ camera_name }} ({{ label }})'
-          message: A {{ label }} {{ 'is loitering' if loitering else 'was detected'
-            }} on the {{ camera_name }} camera{% if entered_zones %} in the {{ entered_zones
-            | join(', ') | replace('_',' ') }}{% endif %}.
-          clip: /api/frigate/notifications/{{ id }}/{{ camera }}/clip.mp4
-          icon: mdi:{{ 'account-outline' if label == 'Person' else 'dog' if label
-            == 'Dog' else 'cat' if label == 'Cat' else 'car' if label == 'Car' else
-            'motorbike' if label == 'Motorcycle' else 'home-assistant' }}
+          detections: '{{ event[''after''][''data''][''detections''] }}'
+          review_id: '{{event[''after''][''id'']}}'
+          id: '{{ detections[0] }}'
+          objects: '{{ event[''after''][''data''][''objects''] }}'
+          sub_labels: '{{ event[''after''][''data''][''sub_labels''] }}'
+          label: "{% if update_sub_label %}\n  {% set data = namespace(labels=[])
+            %}\n  {% if labels|length %}\n    {% for obj in objects|select('in', labels)
+            %}\n      {% if \"-verified\" in obj %}\n      {% else %}\n        {%
+            set data.labels = data.labels + [obj] %}\n      {% endif %}\n    {% endfor
+            %} {% set data.labels = data.labels + sub_labels %}\n    {% set names
+            = namespace(list=[]) %}{% for l in data.labels | unique | list | sort
+            %}{% set names.list = names.list + (l | title) %}{% endfor %}{{ names.list
+            | join(\", \") }}\n  {% else %}\n    {% for obj in objects %}\n      {%
+            if \"-verified\" in obj %}\n      {% else %}\n        {% set data.labels
+            = data.labels + [obj] %}\n      {% endif %}\n    {% endfor %} {% set data.labels
+            = data.labels + sub_labels %}\n    {% set names = namespace(list=[]) %}{%
+            for l in data.labels | unique | list | sort %}{% set names.list = names.list
+            + (l | title) %}{% endfor %}{{ names.list | join(\", \") }}\n  {% endif
+            %}\n{% else %}\n  {% set names = namespace(list=[]) %}{% for l in objects
+            | list %}{% set names.list = names.list + (l | title) %}{% endfor %}{{
+            names.list | join(\", \") }}\n{% endif %}"
+          title: ''
+          message: A {{ label }} {{ 'was detected' }} on the {{ camera_name }} camera.
+          icon: '{{''mdi:account-outline'' if label == ''Person'' else ''mdi:dog''
+            if label == ''Dog'' else ''mdi:cat'' if label == ''Cat'' else ''mdi:car''
+            if label == ''Car'' else ''spook:doorbell-video-motion''}}'
+          group: '{{camera_name}} Notification'
+          channel: Doorbell Motion
+          attachment: '{{base_url}}/api/frigate/notifications/{{id}}/snapshot.jpg'
+          clip: '{{base_url}}/api/frigate/notifications/{{id}}/{{camera}}/clip.mp4'
           actions:
           - action: URI
-            title: Snapshot
-            uri: '{{ base_url }}/api/frigate/notifications/{{ id }}/snapshot.jpg'
-          - action: URI
             title: Stream
-            uri: '{{ stream }}'
-          - action: silence_{{ camera }}
-            title: Silence ({{ silence_timer }} min)
+            uri: '{{base_url}}/api/camera_proxy_stream/camera.{{trigger.payload_json[''after''][''camera'']
+              | lower | replace(''-'',''_'')}}?token={{state_attr( ''camera.'' ~ camera,
+              ''access_token'')}}'
+            icon: ''
+          - action: URI
+            title: Snapshot
+            uri: '{{ attachment }}'
+            icon: ''
+          - action: silence-{{ this.entity_id }}
+            title: Silence ({{ silence_timer }}min)
+            icon: ''
             destructive: true
-      - alias: 'Debug: set notification'
+      - alias: 'Debug: Initial Output'
         choose:
         - conditions:
           - condition: template
             value_template: '{{ debug }}'
           sequence:
-          - data:
-              title: Frigate Notification
-              message: "Info:\n  - FPS: {{ fps }}\n  - Frigate event Id: {{ id }}\n
-                \ - Object (Formatted): {{ object }} ({{ label }})\n\nConfig:\n  -
-                Camera (Formatted): {{ camera }} ({{ camera_name }})\n  - Base URL:
-                {{ base_url }}\n  - Alert once: {{ alert_once }}\n  - Update thumbnails:
-                {{ update_thumbnail }}\n  - Clip: {{ clip }}\n  - Icon: {{ icon }}\n
-                \ - Cooldown: {{ cooldown }}s\n  - Loiter timer: {{ loiter_timer }}s\n
-                \ - Title: {{ title }}\n  - Message: {{ message }}\n  - Actions: {{
-                actions | tojson }}\n\nFilters:\n  - Zones:\n    - Zone filter on:
-                {{ zones | length }}\n    - Required zones: {{ zones | join(', ')
-                }}\n    - All Zones on: {{ zone_all }}\n    - Entered Zones: {{ entered_zones
-                }}\n    - Zone Filter TEST: {{ 'PASS (Multi)' if zone_multi_filter
-                else 'PASS' if ( not zones | length or not zone_all and zones | select('in',
-                entered_zones) | list | length ) else 'FAIL (Multi)' if zone_all else
-                'FAIL' }}\n  - Required objects TEST:\n    - Labels: {{ labels | join(',
-                ') }}\n    - TEST: {{ 'PASS' if not labels | length or object in labels
-                else 'FAIL' }}\n  - Disabled times: {{ disable_times }}\n  - State
-                Filter:\n    - State filter on: {{ iif(state_entities | list | count
-                > 0, 'True', 'False') }}\n    - State filter entity: {{ state_entities
-                | tojson }}\n    - Required states: {{ states_filter | join(', ')
-                }}\n  {%- set state_filter = namespace(allow=[]) -%}\n  {%- for entity,
-                time in state_entities.items() -%}\n    {%- set state =\n      states(entity)
-                in states_filter\n      and (as_timestamp(now()) - as_timestamp(states[entity].last_changed))
-                | int / 60 > time\n    -%}\n    {%- set state_filter.allow = state_filter.allow
-                + [state] -%}\n  {%- endfor %}\n    - State Filter TEST: {{ iif(state_filter.allow
-                | reject | first | default(true), 'PASS', 'FAIL') }}\n"
-            action: persistent_notification.create
-      - alias: Notifications enabled for object label
-        condition: template
-        value_template: '{{ not labels | length or object in labels }}'
-      - alias: Notify on new object
-        choose:
+          - action: logbook.log
+            data_template:
+              name: Frigate Notification
+              message: "DEBUG:\n  Info:\n    FPS: {{fps}},\n    Frigate Review id:
+                {{review_id}},\n    Frigate Detections: {{detections}}\n    Objects:
+                {{label}},\n    Sub Labels: {{sub_labels | join(', ')}}\n  Config:\n
+                \   Camera(formatted): {{camera}} ({{camera_name}}),\n    Base URL:
+                {{'REDACTED' if base_url and redacted else base_url}},\n    Alert
+                Once: {{alert_once}},\n    Final_Update (delay): {{final_update}}
+                ({{final_delay}})s,\n    Attachment: {{attachment if not redacted
+                or not base_url else attachment |replace(base_url, 'REDACTED')}}\n
+                \   Cooldown: {{cooldown}}s,\n    Initial Delay: {{initial_delay}}s,\n
+                \   Sound: {{sound}},\n    Volume: {{ iif(sound == 'none', 0, volume)
+                }}\n    Android Auto: {{android_auto}},\n    Tag: {{ id }},\n    Group:
+                {{group}},\n    Channel: {{channel}},\n    Sticky: {{sticky}},\n    Title:
+                {{title}},\n    Message: {{message}},\n    Icon: {{icon}}\n    Actions:
+                {{ actions | tojson }}\n  Filters:\n    Severity:\n      Required
+                Severity: {{input_severity}},\n      TEST: {{'PASS' if severity_satisfied
+                else 'FAIL'}} - {{severity}}\n    Zones:\n      Entered Zones: {{after_zones}},\n
+                \   Required objects:\n      Input: {{labels}},\n      Objects: {{objects}}\n
+                \   Disabled times: {{disable_times}},\n    State Filter:\n      State
+                Filter on: {{ iif(state_entities | list | count > 0, 'True', 'False')
+                }},\n      State Filter Entity: {{ state_entities | tojson }},\n      Required
+                States: {{ states_filter | join(', ') }},\n      TEST: {{'PASS' if
+                state_satisfied else 'FAIL' }},\n"
+      - choose:
         - conditions:
-          - condition: template
-            value_template: '{{ not zones | length or (not zone_all and zones | select(''in'',
-              entered_zones) | list | length > 0) or (zone_all and entered_zones |
-              length > 0 and zones | reject(''in'', entered_zones) | list | length
-              == 0) }}'
-          - condition: template
-            value_template: "{%- set state_filter = namespace(allow=[]) -%} {%- for
-              entity, time in state_entities.items() -%}\n  {%- set state =\n    states(entity)
-              in states_filter\n    and (as_timestamp(now()) - as_timestamp(states[entity].last_changed))
-              | int / 60 > time\n  -%}\n  {%- set state_filter.allow = state_filter.allow
-              + [state] -%}\n{%- endfor -%} {{ iif(state_filter.allow | reject | first
-              | default(true), true, false) }}"
+          - alias: Severity Filter
+            condition: template
+            value_template: '{{ severity_satisfied }}'
+          - alias: State Filter
+            condition: template
+            value_template: '{{ state_satisfied }}'
           sequence:
-          - alias: Fire event for other automations and scripts
+          - alias: Delay for image
+            choose:
+            - conditions:
+              - condition: template
+                value_template: '{{initial_delay > 0}}'
+              sequence:
+              - delay:
+                  seconds: '{{initial_delay}}'
+          - alias: Fire Initial notification
             event: custom_frigate_doorbell_object
             event_data:
-              id: '{{ id }}'
-              camera_name: '{{ camera_name }}'
+              action: initial
+              label: '{{ label }}'
               title: '{{ title }}'
               message: '{{ message }}'
-              object: '{{ object }}'
-              label: '{{ label }}'
-              icon: '{{ icon }}'
-              image: api/frigate/notifications/{{ id }}/{{ attachment }}
+              notification_icon: '{{ icon }}'
+              image: '{{ attachment }}'
+              sound: '{{sound}}'
               clip: '{{ clip }}'
+              tag: '{{ id }}'
+              group: '{{ group }}'
+              channel: '{{ channel }}'
+              sticky: '{{ sticky }}'
+              android_auto: '{{ android_auto }}'
               actions: '{{ actions }}'
       - repeat:
           sequence:
           - wait_for_trigger:
-            - topic: frigate/events
-              payload: '{{ id }}'
+            - trigger: mqtt
+              topic: '{{mqtt_topic}}'
+              payload: '{{ review_id }}'
               value_template: '{{ value_json[''after''][''id''] }}'
-              trigger: mqtt
             timeout:
-              minutes: 2
+              minutes: '{{timeout}}'
             continue_on_timeout: false
           - variables:
+              attachment: '{{base_url}}/api/frigate/notifications/{{id}}/snapshot.jpg'
+              clip: '{{base_url}}/api/frigate/notifications/{{id}}/{{camera}}/clip.mp4'
               event: '{{ wait.trigger.payload_json }}'
-              loitering: '{{ loiter_timer and event[''before''][''motionless_count'']
-                / fps / 60 < loiter_timer and event[''after''][''motionless_count'']
-                / fps / 60 >= loiter_timer }}'
-              new_snapshot: '{{ update_thumbnail and event[''before''][''snapshot''][''frame_time'']
-                != event[''after''][''snapshot''][''frame_time''] }}'
-              last_zones: '{{ event[''before''][''entered_zones''] | lower }}'
-              entered_zones: '{{ event[''after''][''entered_zones''] | lower }}'
-              zone_filter: '{{ not zones | length or zones | select(''in'', entered_zones)
-                | list | length > 0 }}'
-              zone_multi_filter: '{{ not zones | length or not zone_all or ( entered_zones
-                | list | length > 0 and zones and zones | reject(''in'', entered_zones)
-                | list | length == 0 ) }}'
-              stationary_moved: '{{ event[''after''][''position_changes''] > event[''before''][''position_changes'']
+              type: '{{event[''type'']}}'
+              initial_severity: '{{severity}}'
+              old_objects: '{{objects}}'
+              last_zones: '{{after_zones}}'
+              severity: '{{event[''after''][''severity'']}}'
+              severity_updated: '{{initial_severity != severity}}'
+              severity_satisfied: '{{((input_severity | select(''equalto'', severity)
+                | list | length) > 0) }}'
+              objects: '{{ event[''after''][''data''][''objects''] }}'
+              before_zones: '{{ event[''before''][''data''][''zones''] | default([])
                 }}'
-              zone_only_changed: '{{ zones | length and (entered_zones | length >
-                0 and not last_zones | length) }}'
-              entered_zones_changed: '{{ zones | length > 0 and (zones | select(''in'',
-                entered_zones) | list | length > 0 and not zones | select(''in'',
-                last_zones) | list | length) }}'
-              state_true: "{%- set state_filter = namespace(allow=[]) -%} {%- for
-                entity, time in state_entities.items() -%}\n  {%- set state =\n    states(entity)
-                in states_filter\n    and (as_timestamp(now()) - as_timestamp(states[entity].last_changed))
-                | int / 60 > time\n  -%}\n  {%- set state_filter.allow = state_filter.allow
-                + [state] -%}\n{%- endfor -%} {{ iif(state_filter.allow | reject |
-                first | default(true), true, false) }}"
-              sub_label: "{% if event['after']['sub_label'] %}\n  {{ event['after']['sub_label'][0]
-                }}\n{% else %}\n  {{ event['after']['sub_label'] }}\n{% endif %}\n"
-              sub_label_before: "{% if event['before']['sub_label'] %}\n  {{ event['before']['sub_label'][0]
-                }}\n{% else %}\n  {{ event['before']['sub_label'] }}\n{% endif %}\n"
-              sub_label_changed: '{{ sub_label != sub_label_before }}'
-              update: '{{ alert_once or (new_snapshot and not loitering and not zone_only_changed
-                and not entered_zones_changed and not sub_label_changed) }}'
-              title: "{% if sub_label %}\n  {{ title | replace('A Person', sub_label
-                | title) | replace('Person', sub_label | title) }}\n{% else %}\n  {{
-                title }}\n{% endif %}\n"
-              message: "{% if sub_label %}\n  {{ message | replace('A Person', sub_label
-                | title) | replace('Person', sub_label | title) }}\n{% else %}\n  {{
-                message }}\n{% endif %}\n"
-          - alias: Update thumbnail at end of event
+              after_zones: '{{ event[''after''][''data''][''zones''] | default([])
+                }}'
+              entered_new_zones: '{{ after_zones | length > last_zones | length }}'
+              state_satisfied: "{%- set state_filter = namespace(allow=[]) -%} {%-
+                for entity, time in state_entities.items() -%}\n  {%- set state =\n
+                \   states(entity) in states_filter\n    and (as_timestamp(now())
+                - as_timestamp(states[entity].last_changed)) | int / 60 > time\n  -%}\n
+                \ {%- set state_filter.allow = state_filter.allow + [state] -%}\n{%-
+                endfor -%} {{ iif(state_filter.allow | reject | first | default(true),
+                'PASS', 'FAIL') }}"
+              before_sub_labels: '{{ sub_labels }}'
+              sub_labels: '{{ event[''after''][''data''][''sub_labels''] | default([])
+                }}'
+              label: "{% if update_sub_label %}\n  {% set data = namespace(labels=[])
+                %}\n  {% if labels|length %}\n    {% for obj in objects|select('in',
+                labels) %}\n      {% if \"-verified\" in obj %}\n      {% else %}\n
+                \       {% set data.labels = data.labels + [obj] %}\n      {% endif
+                %}\n    {% endfor %} {% set data.labels = data.labels + sub_labels
+                %}\n    {% set names = namespace(list=[]) %}{% for l in data.labels
+                | unique | list | sort %}{% set names.list = names.list + (l | title)
+                %}{% endfor %}{{ names.list | join(\", \") }}\n  {% else %}\n    {%
+                for obj in objects %}\n      {% if \"-verified\" in obj %}\n      {%
+                else %}\n        {% set data.labels = data.labels + [obj] %}\n      {%
+                endif %}\n    {% endfor %} {% set data.labels = data.labels + sub_labels
+                %}\n    {% set names = namespace(list=[]) %}{% for l in data.labels
+                | unique | list | sort %}{% set names.list = names.list + (l | title)
+                %}{% endfor %}{{ names.list | join(\", \") }}\n  {% endif %}\n{% else
+                %}\n  {% set names = namespace(list=[]) %}{% for l in objects | list
+                %}{% set names.list = names.list + (l | title) %}{% endfor %}{{ names.list
+                | join(\", \") }}\n{% endif %}"
+              title: ''
+              message: A {{ label }} {{ 'was detected' }} on the {{ camera_name }}
+                camera.
+              sub_label_updated: '{{ update_sub_label and sub_labels != before_sub_labels
+                }}'
+              zone_updated: '{{ entered_new_zones }}'
+              object_updated: '{{ old_objects | select(''in'', labels) | list | length
+                != objects | select(''in'', labels) | list | length }}'
+              silent_update: '{{ alert_once or (not zone_updated and not object_updated
+                and not sub_label_updated) }}'
+              actions:
+              - action: URI
+                title: Stream
+                uri: '{{base_url}}/api/camera_proxy_stream/camera.{{trigger.payload_json[''after''][''camera'']
+                  | lower | replace(''-'',''_'')}}?token={{state_attr( ''camera.''
+                  ~ camera, ''access_token'')}}'
+                icon: ''
+              - action: URI
+                title: Snapshot
+                uri: '{{ attachment }}'
+                icon: ''
+              - action: silence-{{ this.entity_id }}
+                title: Silence ({{ silence_timer }}min)
+                icon: ''
+                destructive: true
+          - alias: 'Debug: Loop Output'
             choose:
             - conditions:
               - condition: template
-                value_template: '{{ wait.trigger.payload_json[''type''] == ''end''
-                  }}'
-              - condition: template
-                value_template: '{{ (''snapshot'' in attachment and update_thumbnail)
-                  or clip | length > 0 }}'
+                value_template: '{{debug}}'
               sequence:
-              - delay:
-                  seconds: 5
-              - variables:
-                  new_snapshot: '{{ update_thumbnail }}'
-          - alias: 'Debug: set notification'
-            choose:
+              - action: logbook.log
+                data_template:
+                  name: Frigate Notification
+                  message: "DEBUG (in loop):\n  Send Notification: {{state_satisfied
+                    and severity_satisfied and ((final_update and type == 'end') or
+                    (severity_updated or zone_updated or object_updated or sub_label_updated))
+                    }}\n  Info:\n    Sub Label: {{sub_labels}},\n    Image: \"{{attachment
+                    if not redacted or not base_url else attachment |replace(base_url,
+                    'REDACTED')}}\"\n    Title: {{title}}\n    Message: {{message}}\n
+                    \   iOS sound: {{'disabled by alert once' if alert_once else 'Silent'
+                    if silent_update else sound}},\n    Android Sound: {{'disabled
+                    by alert once' if alert_once else 'enabled'}}\n    Actions: {{
+                    actions }}\n  Triggers:\n    New Snapshot: False (not functional
+                    with reviews)\n    Severity Changed: {{severity_updated}},\n    Object
+                    changed: {{object_updated}},\n    Zones Changed: {{'True' if entered_new_zones
+                    else 'False'}},\n    Sublabel changed: {{ sub_label_updated }}{{'
+                    - Disabled' if not update_sub_label}},\n    Final Update: {{final_update
+                    and type == 'end'}}\n  Conditions:\n    Filters:\n      Severity:\n
+                    \       Required Severity: {{input_severity}}\n        TEST: {{'PASS'
+                    if severity_satisfied else 'FAIL'}} - {{severity}},\n      Zones:\n
+                    \       Last Zones: {{ last_zones | list | length }} - {{last_zones}},\n
+                    \       New Zones: {{ after_zones | list | length }} - {{after_zones}},\n
+                    \     Object Filter:\n        Input: {{labels}},\n        Objects:
+                    {{objects}},\n      Time Filter:\n        Disabled times: {{disable_times}},\n
+                    \       TEST: {{'PASS' if now().hour not in disable_times else
+                    'FAIL'}}\n      State Filter:\n        State filter on: {{ iif(state_entities
+                    | list | count > 0, 'True', 'False') }},\n        State filter
+                    entity: {{ state_entities | tojson }},\n        Required States:
+                    {{ states_filter | join(', ') }},\n        TEST: {{'PASS' if state_satisfied
+                    else 'FAIL'}},\n"
+          - choose:
             - conditions:
-              - condition: template
-                value_template: '{{ debug }}'
+              - and:
+                - alias: Severity Filter
+                  condition: template
+                  value_template: '{{severity_satisfied}}'
+                - alias: State Filter
+                  condition: template
+                  value_template: '{{state_satisfied}}'
+                - or:
+                  - alias: Zone Changed
+                    condition: template
+                    value_template: '{{zone_updated}}'
+                  - alias: Sub Label Changed
+                    condition: template
+                    value_template: '{{sub_label_updated}}'
+                  - alias: Object Changed
+                    condition: template
+                    value_template: '{{object_updated}}'
+                  - alias: Severity Changed
+                    condition: template
+                    value_template: '{{severity_updated}}'
+                  - and:
+                    - alias: Final Update
+                      condition: template
+                      value_template: '{{final_update}}'
+                    - alias: End of Event
+                      condition: template
+                      value_template: '{{event[''type''] == ''end''}}'
               sequence:
-              - data:
-                  title: Frigate Notification Loop
-                  message: "Info:\n  - Last zones: {{ last_zones }}\n  - Current zones:
-                    {{ entered_zones }}\n  - Sublabel: {{ sub_label }}\n  - URL: api/frigate/notifications/{{
-                    id }}/{{ camera + '/clip.mp4' if clip | length > 0 and wait.trigger.payload_json['type']
-                    == 'end' else attachment }}\n  - Clip: \"{{ clip }}\"\n\nTriggers:\n
-                    \ - New snapshot: {{ new_snapshot }}\n  - Stationary moved: {{
-                    stationary_moved }}\n  - Entered zones changed: {{ entered_zones_changed
-                    }}\n  - Sublabel changed: {{ sub_label_changed }}\n\nConditions:\n
-                    \ - Loitering: {{ loitering }}\n  - Zone filter test: {{ 'ON'
-                    if zones | length else 'OFF' }} - {{ 'PASS' if zone_filter else
-                    'FAIL' }}\n  - Multi-zone filter: {{ 'OFF' if not zones | length
-                    or not zone_all else 'ON' }} - {{ 'PASS' if not zones | length
-                    or not zone_all or ( entered_zones | length and zones and zones
-                    | reject('in', entered_zones) | list | length == 0 ) else 'FAIL'
-                    }}\n  - Image: api/frigate/notifications/{{ id }}/{{ attachment
-                    }}\n"
-                action: persistent_notification.create
-          - alias: Notify on loitering or significant change
-            choose:
-            - conditions:
-              - condition: template
-                value_template: '{{ loitering or (zone_filter and zone_multi_filter
-                  and state_true and (new_snapshot or stationary_moved or zone_only_changed
-                  or entered_zones_changed or sub_label_changed)) }}'
-              sequence:
-              - alias: Fire event for other automations and scripts
-                event: custom_frigate_doorbell_object_update
+              - alias: Delay for Final Update
+                choose:
+                - conditions:
+                  - condition: template
+                    value_template: '{{ event[''type''] == ''end'' }}'
+                  - condition: template
+                    value_template: '{{ final_update }}'
+                  sequence:
+                  - delay:
+                      seconds: '{{final_delay}}'
+              - alias: Fire Event notification
+                event: custom_frigate_doorbell_object
                 event_data:
-                  id: '{{ id }}'
-                  camera_name: '{{ camera_name }}'
+                  action: update
+                  label: '{{ label }}'
                   title: '{{ title }}'
                   message: '{{ message }}'
-                  loitering: '{{ loitering }}'
-                  object: '{{ object }}'
-                  label: '{{ label }}'
-                  icon: '{{ icon }}'
-                  image: api/frigate/notifications/{{ id }}/{{ attachment }}
+                  notification_icon: '{{ icon }}'
+                  image: '{{ attachment }}'
+                  sound: '{{ sound }}'
                   clip: '{{ clip }}'
+                  tag: '{{ id }}'
+                  group: '{{ group }}'
+                  channel: '{{ channel }}'
+                  sticky: '{{ sticky }}'
+                  android_auto: '{{ android_auto }}'
                   actions: '{{ actions }}'
           until:
           - condition: template
             value_template: '{{ not wait.trigger or wait.trigger.payload_json[''type'']
               == ''end'' }}'
   mode: parallel
+  trigger_variables:
+    mqtt_topic: frigate/reviews
+  variables:
+    input_camera:
+    - camera.doorbell
+    input_camera_name: '{{input_camera|expand|map(attribute=''attributes.camera_name'',
+      default=''none'')|list}}'
+    camera: '{{trigger.payload_json[''after''][''camera''] if trigger.id in [''frigate-event'',
+      ''genai-event'']}}'
+    camera_name: '{{ camera | replace(''_'', '' '') | title }}'
+    input_severity:
+    - alert
+    - detection
+    severity: '{{trigger.payload_json[''after''][''severity''] if trigger.id in [''frigate-event'',
+      ''genai-event'']}}'
+    type: '{{trigger.payload_json[''type''] if trigger.id in [''frigate-event'', ''genai-event'']}}'
+    base_url: '{{ states(''input_text.external_url'') }}'
+    update_sub_label: true
+    alert_once: true
+    final_update: true
+    android_auto: true
+    labels: []
+    disable_times: []
+    silence_timer: 30
+    cooldown: 30
+    timeout: 2
+    loitering: false
+    loiter_timer: 0
+    initial_delay: 0
+    final_delay: 5
+    fps: '{{ states(''sensor.'' + camera + ''_camera_fps'')|int(5) }}'
+    state_entities:
+      binary_sensor.front_door_contact: 2
+      binary_sensor.doorbell_visitor: 1
+    states_filter:
+    - 'off'
+    sound: default
+    input_volume: 100
+    volume: '{{ (1 * input_volume|int(100))/100 }}'
+    sticky: false
+    debug: true
+    redacted: true
+    severity_satisfied: '{{input_severity|select(''in'', severity)|list|length > 0
+      if trigger.id in [''frigate-event'', ''genai-event'']}}'
+    objects: '{{ trigger.payload_json[''after''][''data''][''objects''] if trigger.id
+      in [''frigate-event'', ''genai-event''] }}'
+    state_satisfied: "{%- set state_filter = namespace(allow=[]) -%} {%- for entity,
+      time in state_entities.items() -%}\n  {%- set state =\n    states(entity) in
+      states_filter\n    and (as_timestamp(now()) - as_timestamp(states[entity].last_changed))
+      | int / 60 > time\n  -%}\n  {%- set state_filter.allow = state_filter.allow
+      + [state] -%}\n{%- endfor -%} {{ iif(state_filter.allow | reject | first | default(true),
+      'PASS', 'FAIL') }}"
+    before_zones: '{{ trigger.payload_json[''before''][''data''][''zones''] if trigger.id
+      in [''frigate-event'', ''genai-event''] }}'
+    after_zones: '{{ trigger.payload_json[''after''][''data''][''zones''] if trigger.id
+      in [''frigate-event'', ''genai-event''] }}'
+    filters_satisfied: '{{ severity_satisfied and state_satisfied }}'
+    tv_image: '{% set objs = objects | map(''regex_replace'', ''-verified$'', '''')
+      | list %} {% set cam = camera | lower | replace(''-'',''_'') %} {% set img =
+      objs | map(''regex_replace'', ''^'', ''image.'' ~ cam ~ ''_'') | select(''has_value'')
+      | first | default('''') %} media-source://{{ ''image/'' ~ img if img else ''camera/camera.''
+      ~ cam }}'
 - id: '1772853734209'
   alias: "\U0001F514 Reolink Doorbell - Object Seen"
   description: Sends a notification when an object is detected on the doorbell
@@ -7309,7 +7466,7 @@
       camera: camera.doorbell_clear
       camera_name: Doorbell
       stream: lovelace/doorbell-camera
-      base_url: '{{ state_attr("sensor.hass_config", "external_url") }}'
+      base_url: '{{ states("input_text.external_url") }}'
       disable_times: []
       cooldown: 30
       silence_timer: 30
