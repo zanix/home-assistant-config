@@ -322,7 +322,7 @@ The Z-Wave integration allows you to control a Z-Wave network via the [Z-Wave JS
 
 <details><summary>33 Custom Integrations</summary>
 
-### [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) [v1.35.1]
+### [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) [v1.36.1]
 
 Adaptive Lighting custom component for Home Assistant
 
@@ -340,7 +340,7 @@ A Home Assistant Integration for Bambu Lab Printers
 
 Authors: [@greghesp](https://github.com/greghesp), [@AdrianGarside](https://github.com/AdrianGarside).
 
-### [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) [v3.9.1]
+### [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) [v3.10.1]
 
 A Home Assistant integration to provide battery details of devices
 
@@ -446,7 +446,7 @@ A Home Assistant HACS integration that supports Kia Connect(Uvo) and Hyundai Blu
 
 Authors: [@fuatakgun](https://github.com/fuatakgun).
 
-### [Localthings](https://github.com/mbillow/localthings) [v0.44.0]
+### [Localthings](https://github.com/mbillow/localthings) [v0.45.0]
 
 Control your Samsung appliances from Home Assistant over your home network, with no cloud account.
 
@@ -482,7 +482,7 @@ HA Plugin to add support for Proflame2 RF controllers (fireplaces)
 
 Authors: [@jeffgregx2](https://github.com/jeffgregx2).
 
-### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v6.2.0]
+### [Spook 👻 Your Homie](https://github.com/frenck/spook) [v6.2.1]
 
 A scary 👻 powerful toolbox 🧰 for Home Assistant 🏡
 
@@ -572,7 +572,7 @@ Dreame Vacuum Map Card for Home Assistant Integration
 
 Entity progress card for Home Assistant
 
-### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.5.1]
+### [Expander Card](https://github.com/MelleD/lovelace-expander-card) [v7.5.2]
 
 Expander card for HomeAssistant
 
@@ -616,7 +616,7 @@ Hourly weather card for Home Assistant. Visualize upcoming weather conditions as
 
 🔹 Get more control over the placement of lovelace cards.
 
-### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.5]
+### [Material You Utilities   Material Design 3 Color Theme Generation And Component Modification](https://github.com/Nerwyn/material-you-utilities) [v2.2.8]
 
 Material Design 3 Color Theme Generation and Component Modification for Home Assistant
 
@@ -702,7 +702,7 @@ This card provides a user-friendly way to fully control map-based vacuums in Hom
 
 <details><summary>2 Themes</summary>
 
-### [Material You Theme   A Fully Featured Implementation Of Material Design 3](https://github.com/Nerwyn/material-you-theme) [v5.0.16]
+### [Material You Theme   A Fully Featured Implementation Of Material Design 3](https://github.com/Nerwyn/material-you-theme) [v5.0.17]
 
 Material Design 3 Theme for Home Assistant
 
