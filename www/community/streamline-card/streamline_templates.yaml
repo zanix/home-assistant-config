@@ -648,14 +648,31 @@ door_card:
     card_mod:
       style:
         ha-tile-icon$: |
-          {% if int(states("[[battery_entity]]"), 0) <= 50 %}
+          {% if int(states("[[battery_entity]]"), 0) <= 30 %}
           {% from "util.jinja" import battery_color %}
+          {% set pct = states("[[battery_entity]]") %}
+          {% set color = battery_color("[[battery_entity]]") %}
           .container {
-            /* Radial progress bar */
-            background:
-              radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-              conic-gradient(var(--{{ battery_color("[[battery_entity]]") }}-color) {{ states("[[battery_entity]]") }}% 0%, var(--card-background-color) 0% 100%
+            position: relative;
+            border-radius: var(--ha-card-border-radius, 12px);
+            overflow: hidden;
+          }
+          .container::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            padding: 3px; /* ring thickness */
+            border-radius: inherit;
+            background: conic-gradient(
+              var(--{{ color }}-color) 0% {{ pct }}%,
+              transparent {{ pct }}% 100%
             );
+            -webkit-mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
           }
           {% endif %}
 door_lock_card:
@@ -714,12 +731,29 @@ door_lock_card:
             ha-tile-icon$: |
               {% if int(states("[[battery_entity]]"), 0) <= 30 %}
               {% from "util.jinja" import battery_color %}
+              {% set pct = states("[[battery_entity]]") %}
+              {% set color = battery_color("[[battery_entity]]") %}
               .container {
-                /* Radial progress bar */
-                background:
-                  radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-                  conic-gradient(var(--{{ battery_color("[[battery_entity]]") }}-color) {{ states("[[battery_entity]]") }}% 0%, var(--card-background-color) 0% 100%
+                position: relative;
+                border-radius: var(--ha-card-border-radius, 12px);
+                overflow: hidden;
+              }
+              .container::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                padding: 3px; /* ring thickness */
+                border-radius: inherit;
+                background: conic-gradient(
+                  var(--{{ color }}-color) 0% {{ pct }}%,
+                  transparent {{ pct }}% 100%
                 );
+                -webkit-mask:
+                  linear-gradient(#000 0 0) content-box,
+                  linear-gradient(#000 0 0);
+                -webkit-mask-composite: xor;
+                mask-composite: exclude;
+                pointer-events: none;
               }
               {% endif %}
       - type: custom:layout-card
@@ -761,19 +795,39 @@ door_lock_card:
                     --ha-card-border-width: 0;
                   }
                 ha-tile-icon$: >
-                  {% set timer = "[[lock_timer_entity]]" %} {% if
-                  state_attr(timer, "finishes_at") %} {% set remaining =
-                  (as_datetime(state_attr(timer, "finishes_at")) -
-                  now()).total_seconds() | int %} {% set duration =
+                  {% set timer = "[[lock_timer_entity]]" %}
+                  {% if state_attr(timer, "finishes_at") %}
+                  {% set remaining = (as_datetime(state_attr(timer, "finishes_at")) - now()).total_seconds() | int %}
+                  {% set duration =
                     (state_attr(timer, "duration").split(":")[0] | int * 60 * 60)
                     + (state_attr(timer, "duration").split(":")[1] | int * 60)
                     + (state_attr(timer, "duration").split(":")[2] | int)
-                  %} .container {
-                    /* Radial progress bar */
-                    background:
-                      radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-                      conic-gradient(var(--red-color) {{ (remaining / duration * 100) | round() }}% 0%, var(--card-background-color) 0% 100%);
-                  } {%- endif -%}
+                  %}
+                  {% set pct = (remaining / duration * 100) | round() %}
+                  {% set color = "lime" %}
+                  .container {
+                    position: relative;
+                    border-radius: var(--ha-card-border-radius, 12px);
+                    overflow: hidden;
+                  }
+                  .container::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    padding: 3px; /* ring thickness */
+                    border-radius: inherit;
+                    background: conic-gradient(
+                      var(--{{ color }}-color) 0% {{ pct }}%,
+                      transparent {{ pct }}% 100%
+                    );
+                    -webkit-mask:
+                      linear-gradient(#000 0 0) content-box,
+                      linear-gradient(#000 0 0);
+                    -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+                    pointer-events: none;
+                  }
+                  {%- endif -%}
           - type: custom:mushroom-lock-card
             entity: '[[lock_entity]]'
             primary_info: none
@@ -1438,14 +1492,32 @@ person_popup:
             card_mod:
               style:
                 ha-tile-icon$: |
+                  {% set pct = states(config.entity) %}
                   .container {
-                    /* 3. Animate --level from 0 to --target-level */
-                    animation: fillLevel 1.5s ease-in-out infinite;
-                    /* Radial progress bar */
-                    background:
-                      radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-                      conic-gradient(var(--tile-color) {{ states(config.entity) }}% 0%, var(--card-background-color) 0% 100%
+                    position: relative;
+                    border-radius: var(--ha-card-border-radius, 12px);
+                    overflow: hidden;
+                  }
+                  .container::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    padding: 3px; /* ring thickness */
+                    border-radius: inherit;
+                    background: conic-gradient(
+                      var(--tile-color) 0% {{ pct }}%,
+                      transparent {{ pct }}% 100%
                     );
+                    -webkit-mask:
+                      linear-gradient(#000 0 0) content-box,
+                      linear-gradient(#000 0 0);
+                    -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+                    pointer-events: none;
+                  }
+                  .container {
+                    /* Animate --level from 0 to --target-level */
+                    animation: fillLevel 1.5s ease-in-out infinite;
                   }
           - type: custom:mushroom-template-card
             entity: sensor.[[watch_base]]_[[person]]_battery_level
@@ -1480,13 +1552,28 @@ person_popup:
             card_mod:
               style:
                 ha-tile-icon$: |
-                  {% from "util.jinja" import battery_color %}
+                  {% set pct = states(config.entity) %}
                   .container {
-                    /* Radial progress bar */
-                    background:
-                      radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-                      conic-gradient(var(--tile-color) {{ states(config.entity) }}% 0%, var(--card-background-color) 0% 100%
+                    position: relative;
+                    border-radius: var(--ha-card-border-radius, 12px);
+                    overflow: hidden;
+                  }
+                  .container::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    padding: 3px; /* ring thickness */
+                    border-radius: inherit;
+                    background: conic-gradient(
+                      var(--tile-color) 0% {{ pct }}%,
+                      transparent {{ pct }}% 100%
                     );
+                    -webkit-mask:
+                      linear-gradient(#000 0 0) content-box,
+                      linear-gradient(#000 0 0);
+                    -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+                    pointer-events: none;
                   }
       - type: horizontal-stack
         cards:
@@ -2272,14 +2359,31 @@ window_card:
     card_mod:
       style:
         ha-tile-icon$: |
-          {% if int(states("[[battery_entity]]"), 0) <= 50 %}
+          {% if int(states("[[battery_entity]]"), 0) <= 30 %}
           {% from "util.jinja" import battery_color %}
+          {% set pct = states("[[battery_entity]]") %}
+          {% set color = battery_color("[[battery_entity]]") %}
           .container {
-            /* Radial progress bar */
-            background:
-              radial-gradient(var(--card-background-color) 60%, transparent calc(60% + 1px)),
-              conic-gradient(var(--{{ battery_color("[[battery_entity]]") }}-color) {{ states("[[battery_entity]]") }}% 0%, var(--card-background-color) 0% 100%
+            position: relative;
+            border-radius: var(--ha-card-border-radius, 12px);
+            overflow: hidden;
+          }
+          .container::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            padding: 3px; /* ring thickness */
+            border-radius: inherit;
+            background: conic-gradient(
+              var(--{{ color }}-color) 0% {{ pct }}%,
+              transparent {{ pct }}% 100%
             );
+            -webkit-mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
           }
           {% endif %}
 
