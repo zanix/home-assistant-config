@@ -15,7 +15,7 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6184 |
+| All Entities   | 6211 |
 | Sensors        | 2069 |
 | Binary Sensors | 562 |
 | Lights         | 94 |
@@ -813,7 +813,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>159 Automations</summary>
+<details><summary>175 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -945,6 +945,22 @@ Material Design 3 Theme for Home Assistant
 - 📱 MagicMirror Adaptive Brightness
 - 📱 MagicMirror On/Off Presence
 - 📱 MagicMirror Recover Disconnect
+- 🔑 Front Door Auto-lock Closed (Resume or Start Timer)
+- 🔑 Front Door Auto-lock Disabled
+- 🔑 Front Door Auto-lock Enabled
+- 🔑 Front Door Auto-lock Locked
+- 🔑 Front Door Auto-lock Opened (Pause Timer)
+- 🔑 Front Door Auto-lock Schedule Changed
+- 🔑 Front Door Auto-lock Timer Finished
+- 🔑 Front Door Auto-lock Unlocked
+- 🔑 Garage Entry Auto-lock Closed (Resume or Start Timer)
+- 🔑 Garage Entry Auto-lock Disabled
+- 🔑 Garage Entry Auto-lock Enabled
+- 🔑 Garage Entry Auto-lock Locked
+- 🔑 Garage Entry Auto-lock Opened (Pause Timer)
+- 🔑 Garage Entry Auto-lock Schedule Changed
+- 🔑 Garage Entry Auto-lock Timer Finished
+- 🔑 Garage Entry Auto-lock Unlocked
 - 🔒 Door Lock Jammed
 - 🔔 Doorbell Object or Ring
 - 🔔 Doorbell Ring

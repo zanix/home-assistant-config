@@ -1,0 +1,195 @@
+---
+# DOOR AUTOLOCK: GARAGE ENTRY
+
+input_boolean:
+  door_autolock_garage_entry_enabled:
+    name: "Garage Entry Auto Lock"
+    icon: mdi:lock-clock
+
+input_text:
+  door_autolock_garage_entry_time_day:
+    name: "Garage Entry Day Auto Lock HH:MM:SS"
+    mode: text
+  door_autolock_garage_entry_time_night:
+    name: "Garage Entry Night Auto Lock HH:MM:SS"
+    mode: text
+
+timer:
+  door_autolock_garage_entry:
+    name: "Garage Entry Auto Lock Timer"
+    icon: mdi:timer-lock
+    restore: true
+
+script:
+  door_autolock_garage_entry_start_timer:
+    alias: "🔑 Garage Entry Start Auto-lock Timer"
+    icon: mdi:clock-start
+    mode: restart
+    sequence:
+      - condition: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        state: "on"
+      - condition: state
+        entity_id: lock.garage_entry
+        state: "unlocked"
+      - condition: state
+        entity_id: binary_sensor.garage_entry_contact
+        state: "off"
+      - action: timer.cancel
+        target:
+          entity_id: timer.door_autolock_garage_entry
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: schedule.garage_entry_door_auto_lock
+                state: "on"
+              - condition: template
+                value_template: >-
+                  {{ states('input_text.door_autolock_garage_entry_time_night')
+                     not in ['', 'unknown', 'unavailable', 'none'] }}
+            sequence:
+              - action: timer.start
+                target:
+                  entity_id: timer.door_autolock_garage_entry
+                data:
+                  duration: "{{ states('input_text.door_autolock_garage_entry_time_night') }}"
+          - conditions:
+              - condition: state
+                entity_id: schedule.garage_entry_door_auto_lock
+                state: "off"
+              - condition: template
+                value_template: >-
+                  {{ states('input_text.door_autolock_garage_entry_time_day')
+                     not in ['', 'unknown', 'unavailable', 'none'] }}
+            sequence:
+              - action: timer.start
+                target:
+                  entity_id: timer.door_autolock_garage_entry
+                data:
+                  duration: "{{ states('input_text.door_autolock_garage_entry_time_day') }}"
+
+automation:
+  - alias: "🔑 Garage Entry Auto-lock Unlocked"
+    id: door_autolock_garage_entry_unlocked
+    triggers:
+      - trigger: event
+        event_type: keymaster_lock_state_changed
+        event_data:
+          lockname: "Garage Entry"
+          entity_id: lock.garage_entry
+          state: unlocked
+    conditions:
+      - condition: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        state: "on"
+    actions:
+      - action: script.door_autolock_garage_entry_start_timer
+
+  - alias: "🔑 Garage Entry Auto-lock Locked"
+    id: door_autolock_garage_entry_locked
+    triggers:
+      - trigger: event
+        event_type: keymaster_lock_state_changed
+        event_data:
+          lockname: "Garage Entry"
+          entity_id: lock.garage_entry
+          state: locked
+    actions:
+      - action: timer.cancel
+        target:
+          entity_id: timer.door_autolock_garage_entry
+
+  - alias: "🔑 Garage Entry Auto-lock Opened (Pause Timer)"
+    id: door_autolock_garage_entry_opened
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.garage_entry_contact
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: timer.door_autolock_garage_entry
+        state: "active"
+    actions:
+      - action: timer.pause
+        target:
+          entity_id: timer.door_autolock_garage_entry
+
+  - alias: "🔑 Garage Entry Auto-lock Closed (Resume or Start Timer)"
+    id: door_autolock_garage_entry_closed
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.garage_entry_contact
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        state: "on"
+    actions:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: timer.door_autolock_garage_entry
+                state: "paused"
+            sequence:
+              - action: timer.start
+                target:
+                  entity_id: timer.door_autolock_garage_entry
+        default:
+          - action: script.door_autolock_garage_entry_start_timer
+
+  - alias: "🔑 Garage Entry Auto-lock Schedule Changed"
+    id: door_autolock_garage_entry_schedule_changed
+    triggers:
+      - trigger: state
+        entity_id: schedule.garage_entry_door_auto_lock
+        to:
+          - "on"
+          - "off"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        state: "on"
+    actions:
+      - action: script.door_autolock_garage_entry_start_timer
+
+  - alias: "🔑 Garage Entry Auto-lock Timer Finished"
+    id: door_autolock_garage_entry_timer_finished
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.door_autolock_garage_entry
+    conditions:
+      - condition: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.garage_entry_contact
+        state: "off"
+    actions:
+      - action: lock.lock
+        target:
+          entity_id: lock.garage_entry
+
+  - alias: "🔑 Garage Entry Auto-lock Disabled"
+    id: door_autolock_garage_entry_disabled
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        to: "off"
+    actions:
+      - action: timer.cancel
+        target:
+          entity_id: timer.door_autolock_garage_entry
+
+  - alias: "🔑 Garage Entry Auto-lock Enabled"
+    id: door_autolock_garage_entry_enabled
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.door_autolock_garage_entry_enabled
+        to: "on"
+    actions:
+      - action: timer.cancel
+        target:
+          entity_id: timer.door_autolock_garage_entry
+      - action: script.door_autolock_garage_entry_start_timer
