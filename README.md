@@ -15,7 +15,7 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6211 |
+| All Entities   | 6210 |
 | Sensors        | 2069 |
 | Binary Sensors | 562 |
 | Lights         | 94 |
@@ -813,7 +813,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>175 Automations</summary>
+<details><summary>174 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -868,8 +868,8 @@ Material Design 3 Theme for Home Assistant
 - 🍽️ Oven is Preheated
 - 🍽️ Oven Kitchen Timer
 - 🍽️ Oven Kitchen Timer Completed
-- 🎄 XMas Lights On/Off
-- 🎄 XMas Tree On/Off
+- 🎄 XMas Lights On/Off 🚫
+- 🎄 XMas Tree On/Off 🚫
 - 🏡 Away Routine
 - 🏢 Joshua Office Mode
 - 🐱 Cat Feeder Empty Notification
@@ -879,7 +879,6 @@ Material Design 3 Theme for Home Assistant
 - 💡 Dim Front Lights at Night
 - 💡 Front Lights off at Sunrise
 - 💡 Front Lights on at Sunset
-- 💡 Living Room Lamps on/off
 - 💡 Nighttime Living Room and Kitchen Lights (mmWave + Timer)
 - 💡 Outside Lights Off Daytime
 - 💡 School Departure Notification
