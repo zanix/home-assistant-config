@@ -1901,7 +1901,8 @@
   conditions:
   - condition: template
     value_template: '{{ not trigger.from_state.state in ["unknown", "unavailable",
-      none] and not trigger.to_state.state in ["unknown", "unavailable", none] }}'
+      none, "192.168.1.1"] and not trigger.to_state.state in ["unknown", "unavailable",
+      none, "192.168.1.1"] }}'
   actions:
   - variables:
       title: Network
@@ -2779,52 +2780,6 @@
         icon: '{{ icon }}'
         tag: '{{ tag }}'
       action: script.notify_lnxlink
-  mode: single
-- id: '1665686312416'
-  alias: "\U0001F4A1 All Lights off when Away"
-  description: Turns off all the lights when no one is home
-  triggers:
-  - entity_id:
-    - group.people
-    from:
-    - home
-    to:
-    - not_home
-    for:
-      hours: 0
-      minutes: 10
-      seconds: 0
-    trigger: state
-  conditions:
-  - condition: state
-    entity_id: input_boolean.guest_mode
-    state: 'off'
-  - condition: sun
-    after: sunrise
-    after_offset: 00:45:00
-  - condition: sun
-    before: sunset
-    before_offset: -00:45:00
-  - condition: state
-    entity_id: light.all_lights
-    state: 'on'
-  actions:
-  - parallel:
-    - data: {}
-      target:
-        entity_id: light.all_lights
-      action: light.turn_off
-    - data:
-        send_to: parents
-        title: Lights Out
-        message: The lights have been turned off since no one is home.
-        notification_icon: mdi:lightbulb
-        color: '#9e9e9e'
-        icon: local/icons/lightbulb.png
-        group: Security
-        channel: Security
-        car_ui: true
-      action: script.notify_mobile
   mode: single
 - id: '1665686481763'
   alias: "\U0001F4A1 Dim Front Lights at Night"
@@ -4629,7 +4584,7 @@
     options:
       for:
         hours: 0
-        minutes: 2
+        minutes: 1
         seconds: 0
       zone: zone.home
       behavior: all
@@ -4642,7 +4597,7 @@
     options:
       for:
         hours: 0
-        minutes: 2
+        minutes: 0
         seconds: 0
       behavior: first
       zone: zone.home
@@ -4662,21 +4617,26 @@
         id:
         - returning_home
         - time_check
-      - condition: state
-        entity_id: input_boolean.guest_mode
-        state: 'on'
+      - condition: switch.is_on
+        target:
+          entity_id: input_boolean.guest_mode
+        options:
+          behavior: any
+          for: 00:00:00
     - condition: and
       conditions:
       - condition: trigger
         id:
         - leaving_home
-      - condition: state
-        entity_id: input_boolean.guest_mode
-        state: 'off'
+      - condition: switch.is_off
+        target:
+          entity_id: input_boolean.guest_mode
+        options:
+          behavior: any
+          for: 00:00:00
   actions:
   - variables:
-      title: '{% if trigger.id == ''leaving_home'' %} Guest Mode Off {% else %} Guest
-        Mode Active {% endif %}'
+      title: Guest Mode Change
       message: '{% if trigger.id == ''leaving_home'' %} Would you like to enable Guest
         Mode? {% else %} Do you still need guest mode active? {% endif %}'
       icon: local/icons/account-question.png
@@ -6467,9 +6427,10 @@
       action: script.notify_speech
     alias: Send notifications
   mode: single
-- id: '1665686913548'
-  alias: "\U0001F512 Lock Doors when Away"
-  description: ''
+- id: '1798836954964'
+  alias: "\U0001F3E1 Away Routine"
+  description: Locks closed/unlocked doors and turns off lights after everyone leaves,
+    summarizing what changed
   triggers:
   - trigger: zone.left
     options:
@@ -6484,67 +6445,128 @@
       - person.amy
       - person.joshua
   conditions:
-  - condition: state
-    entity_id: input_boolean.guest_mode
-    state: 'off'
-  - condition: lock.is_unlocked
+  - condition: switch.is_off
     target:
-      entity_id: lock.all_locks
+      entity_id: input_boolean.guest_mode
     options:
+      behavior: any
       for: 00:00:00
   actions:
-  - if:
+  - variables:
+      actions_taken: []
+      open_doors: []
+  - alias: Conditionally lock the front door
+    if:
     - condition: lock.is_unlocked
       target:
         entity_id: lock.front_door
       options:
+        behavior: any
         for: 00:00:00
     - condition: door.is_closed
       target:
         entity_id: binary_sensor.front_door_contact
       options:
+        behavior: any
         for: 00:00:00
     then:
-    - metadata: {}
-      data: {}
+    - action: lock.lock
+      metadata: {}
       target:
         entity_id: lock.front_door
-      action: lock.lock
-  - if:
+      data: {}
+    - variables:
+        actions_taken: '{{ actions_taken + ["Front door locked"] }}'
+    else:
+    - if:
+      - condition: door.is_open
+        target:
+          entity_id: binary_sensor.front_door_contact
+        options:
+          behavior: any
+          for: 00:00:00
+      then:
+      - variables:
+          open_doors: '{{ open_doors + ["Front door"] }}'
+  - alias: Conditionally lock the garage entry door
+    if:
     - condition: lock.is_unlocked
       target:
         entity_id: lock.garage_entry
       options:
+        behavior: any
         for: 00:00:00
     - condition: door.is_closed
       target:
         entity_id: binary_sensor.garage_entry_contact
       options:
+        behavior: any
         for: 00:00:00
     then:
-    - metadata: {}
-      data: {}
+    - action: lock.lock
+      metadata: {}
       target:
         entity_id: lock.garage_entry
-      action: lock.lock
-  - variables:
-      title: Door Lock
-      message: The doors have been locked since no one is home.
-      icon: local/icons/lock-smart.png
-      icon_mdi: mdi:lock
-      color: '#03a9f4'
-      group: Security
-  - data:
-      send_to: parents
-      title: '{{ title }}'
-      message: '{{ message }}'
-      notification_icon: '{{ icon_mdi }}'
-      color: '{{ color }}'
-      icon: '{{ icon }}'
-      group: '{{ group }}'
-      channel: Security
-      car_ui: true
-    action: script.notify_mobile
+      data: {}
+    - variables:
+        actions_taken: '{{ actions_taken + ["Garage entry locked"] }}'
+    else:
+    - if:
+      - condition: door.is_open
+        target:
+          entity_id: binary_sensor.garage_entry_contact
+        options:
+          behavior: any
+          for: 00:00:00
+      then:
+      - variables:
+          open_doors: '{{ open_doors + ["Garage entry"] }}'
+  - alias: Conditionally turn off the lights
+    if:
+    - condition: sun
+      after: sunrise
+      after_offset: 00:45:00
+    - condition: sun
+      before: sunset
+      before_offset: -00:45:00
+    - condition: light.is_on
+      target:
+        entity_id: light.all_lights
+      options:
+        behavior: any
+        for: 00:00:00
+    then:
+    - action: light.turn_off
+      metadata: {}
+      target:
+        entity_id: light.all_lights
+      data: {}
+    - variables:
+        actions_taken: '{{ actions_taken + ["Lights turned off"] }}'
+  - alias: Conditionally send notifications
+    if:
+    - condition: template
+      value_template: '{{ actions_taken | length > 0 or open_doors | length > 0 }}'
+    then:
+    - variables:
+        summary_line: "{% if actions_taken | length > 0 %}\n  {{ actions_taken | join(',
+          ') }}.\n{% endif %}"
+        open_line: "{% if open_doors | length > 0 %}\n  Skipped locking (open): {{
+          open_doors | join(', ') }}.\n{% endif %}"
+        final_message: '{{ [summary_line | trim, open_line | trim] | reject("eq",
+          "") | join(" ") }}'
+        has_locks: '{{ "locked" in (actions_taken | join(" ")) }}'
+    - action: script.notify_mobile
+      data:
+        send_to: parents
+        title: Away Mode
+        message: '{{ final_message }}'
+        notification_icon: mdi:security
+        color: '#F44133'
+        icon: local/icons/security.png
+        group: Security
+        channel: Security
+        car_ui: true
   mode: single
 - id: '1665688920005'
   alias: "\U0001F514 Doorbell Object or Ring"
@@ -6875,6 +6897,7 @@
       data:
         computer:
         - erebus
+        - cartago
         title: '{{ title }}'
         message: '{{ message }}'
         image: '{{ image }}'

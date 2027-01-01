@@ -813,7 +813,7 @@ Material Design 3 Theme for Home Assistant
 > [!NOTE]
 > For more details, see the [automations.xml][automations] file and `automation:` blocks in [integrations].
 
-<details><summary>160 Automations</summary>
+<details><summary>159 Automations</summary>
 
 - ⏯ Ensure Android TV Apps are Running 🚫
 - ⏯ Family Room Media Off
@@ -870,12 +870,12 @@ Material Design 3 Theme for Home Assistant
 - 🍽️ Oven Kitchen Timer Completed
 - 🎄 XMas Lights On/Off
 - 🎄 XMas Tree On/Off
+- 🏡 Away Routine
 - 🏢 Joshua Office Mode
 - 🐱 Cat Feeder Empty Notification
 - 🐱 Cat Feeder Error
 - 🐱 Cat Litterbox Full
 - 🐱 Cat Litterbox Litter Low
-- 💡 All Lights off when Away
 - 💡 Dim Front Lights at Night
 - 💡 Front Lights off at Sunrise
 - 💡 Front Lights on at Sunset
@@ -946,7 +946,6 @@ Material Design 3 Theme for Home Assistant
 - 📱 MagicMirror On/Off Presence
 - 📱 MagicMirror Recover Disconnect
 - 🔒 Door Lock Jammed
-- 🔒 Lock Doors when Away
 - 🔔 Doorbell Object or Ring
 - 🔔 Doorbell Ring
 - 🔔 Doorbell Stream
