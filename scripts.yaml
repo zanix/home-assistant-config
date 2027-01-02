@@ -205,30 +205,6 @@ sql_purge:
     action: recorder.purge
   icon: mdi:database
   mode: single
-media_player_mute:
-  alias: Toggle Media Player Mute
-  mode: parallel
-  icon: mdi:volume-mute
-  sequence:
-  - if:
-    - condition: template
-      value_template: '{{ not states(media_player) in [''unknown'', ''unavailable'']
-        }}'
-    then:
-    - target:
-        entity_id: '{{ media_player }}'
-      data:
-        is_volume_muted: '{{ not state_attr(media_player , ''is_volume_muted'') }}'
-      action: media_player.volume_mute
-  max: 10
-  fields:
-    media_player:
-      name: Media Player
-      selector:
-        entity:
-          filter:
-            domain: media_player
-      required: true
 feeder_start:
   alias: Feeder Start
   icon: mdi:paw
@@ -955,239 +931,6 @@ light_status:
         }}.\n{% endif %}"
   description: This script reads the status of all lights and announces the result
     to a Google Home Mini.
-say_cloud:
-  alias: Say Cloud
-  description: Text-to-speech using Nabu Casa.
-  icon: mdi:microphone-message
-  mode: parallel
-  fields:
-    media_player:
-      name: Media Player
-      example: media_player.living_room_speaker
-      required: true
-      selector:
-        entity:
-          domain: media_player
-    message:
-      name: Message
-      example: Message text
-      required: true
-      selector:
-        text:
-          multiline: true
-    voice:
-      name: Voice
-      example: The voice to use
-      selector:
-        select:
-          options:
-          - JennyNeural
-          - AIGenerate1Neural
-          - AIGenerate2Neural
-          - AmberNeural
-          - AnaNeural
-          - AriaNeural
-          - AshleyNeural
-          - BrandonNeural
-          - ChristopherNeural
-          - CoraNeural
-          - DavisNeural
-          - ElizabethNeural
-          - EricNeural
-          - GuyNeural
-          - JacobNeural
-          - JaneNeural
-          - JasonNeural
-          - JennyMultilingualNeural
-          - MichelleNeural
-          - MonicaNeural
-          - NancyNeural
-          - RogerNeural
-          - SaraNeural
-          - SteffanNeural
-          - TonyNeural
-  variables:
-    voice: '{{ voice | default("SaraNeural", true) }}'
-  sequence:
-    if:
-    - condition: template
-      value_template: '{{ message is not undefined }}'
-    then:
-    - action: tts.speak
-      target:
-        entity_id:
-        - tts.home_assistant_cloud
-      data:
-        media_player_entity_id: '{{ media_player }}'
-        message: '{{ message | striptags }}'
-        options:
-          voice: '{{ voice }}'
-say_google_cloud:
-  alias: Say Google Cloud
-  description: Text-to-speech using Google Cloud.
-  icon: mdi:microphone-message
-  mode: parallel
-  fields:
-    media_player:
-      name: Media Player
-      example: media_player.living_room_speaker
-      required: true
-      selector:
-        entity:
-          domain: media_player
-    message:
-      name: Message
-      example: Message text
-      required: true
-      selector:
-        text:
-          multiline: true
-    voice:
-      name: Voice
-      example: The voice to use
-      selector:
-        select:
-          options:
-          - label: Studio Male
-            value: en-US-Studio-M
-          - label: Studio Female
-            value: en-US-Studio-O
-          - label: Neural2-A Male
-            value: en-US-Neural2-A
-          - label: Neural2-C Female
-            value: en-US-Neural2-C
-          - label: Neural2-D Male
-            value: en-US-Neural2-D
-          - label: Neural2-E Female
-            value: en-US-Neural2-E
-          - label: Neural2-F Female
-            value: en-US-Neural2-F
-          - label: Neural2-G Female
-            value: en-US-Neural2-G
-          - label: Neural2-H Female
-            value: en-US-Neural2-H
-          - label: Neural2-I Male
-            value: en-US-Neural2-I
-          - label: Neural2-J Male
-            value: en-US-Neural2-J
-  variables:
-    voice: '{{ voice | default("en-US-Studio-O", true) }}'
-    gender: "{%- if voice.split('-')[3] in [\"M\", \"A\", \"D\", \"I\", \"J\"] -%}\n
-      \ male\n{%- else -%}\n  female\n{%- endif -%}"
-  sequence:
-    if:
-    - condition: template
-      value_template: '{{ message is not undefined }}'
-    then:
-    - action: tts.speak
-      target:
-        entity_id: tts.google_cloud
-      data:
-        media_player_entity_id: '{{ media_player }}'
-        message: '{{ message | striptags | truncate(250) }}'
-        options:
-          gender: '{{ gender }}'
-          voice: '{{ voice }}'
-say_piper:
-  alias: Say Piper
-  description: Text-to-speech using Piper.
-  icon: mdi:microphone-message
-  mode: parallel
-  fields:
-    media_player:
-      name: Media Player
-      example: media_player.living_room_speaker
-      required: true
-      selector:
-        entity:
-          domain: media_player
-    message:
-      name: Message
-      example: Message text
-      required: true
-      selector:
-        text:
-          multiline: true
-    voice:
-      name: Voice
-      example: The voice to use
-      selector:
-        select:
-          options:
-          - label: GLaDOS
-            value: glados
-          - label: Jarvis
-            value: jarvis-high
-          - label: Alan
-            value: en_GB-alan-medium
-          - label: Alba
-            value: en_GB-alba-medium
-          - label: Cori
-            value: en_GB-cori-high
-          - label: Jenny Dioco
-            value: en_GB-jenny_dioco-medium
-          - label: Northern English Male
-            value: en_GB-northern_english_male-medium
-          - label: Semaine
-            value: en_GB-semaine-medium
-          - label: Southern English Female
-            value: en_GB-southern_english_female-low
-          - label: Vctk
-            value: en_GB-vctk-medium
-          - label: Amy
-            value: en_US-amy-medium
-          - label: Arctic
-            value: en_US-arctic-medium
-          - label: HFC Female
-            value: en_US-hfc_female-medium
-          - label: HFC Male
-            value: en_US-hfc_male-medium
-          - label: Hifi TTS 92
-            value: en_US-hifi_tts_92-medium
-          - label: Joe
-            value: en_US-joe-medium
-          - label: Kathleen
-            value: en_US-kathleen-medium
-          - label: Kristin
-            value: en_US-kristin-medium
-          - label: Kusal
-            value: en_US-kusal-medium
-          - label: L2Arctic
-            value: en_US-l2arctic-medium
-          - label: Lessac
-            value: en_US-lessac-high
-          - label: LibriTTS High
-            value: en_US-libritts-high
-          - label: LibriTTS Medium
-            value: en_US-libritts_r-medium
-          - label: LJSpeech
-            value: en_US-ljspeech-high
-          - label: Mike
-            value: en_US-mike-medium
-          - label: Norman
-            value: en_US-norman-medium
-          - label: Reza Ibrahim
-            value: en_US-reza_ibrahim-medium
-          - label: Ryan
-            value: en_US-ryan-high
-          - label: Samantha
-            value: en_US-sam-medium
-  variables:
-    voice: '{{ voice | default("en_GB-cori-high", true) }}'
-  sequence:
-    if:
-    - condition: template
-      value_template: '{{ message is not undefined }}'
-    then:
-    - action: tts.speak
-      target:
-        entity_id:
-        - tts.piper
-      data:
-        media_player_entity_id: '{{ media_player }}'
-        message: '{{ message | striptags }}'
-        options:
-          voice: '{{ voice }}'
 send_ui_announcement:
   alias: Send UI Announcement
   mode: single
@@ -1212,3 +955,438 @@ send_ui_announcement:
       media_player: '{{ targets }}'
       message: '{{ selected_message }}'
       volume: '{{ states(''input_number.announce_volume'') | int(60) }}'
+say:
+  alias: Say
+  description: Text-to-speech across configured TTS entities.
+  icon: mdi:microphone-message
+  mode: parallel
+  fields:
+    media_player:
+      name: Media Player
+      required: true
+      selector:
+        entity:
+          domain: media_player
+    message:
+      name: Message
+      required: true
+      selector:
+        text:
+          multiline: true
+    provider:
+      name: TTS Provider
+      default: piper
+      selector:
+        select:
+          options:
+          - label: Piper
+            value: piper
+          - label: Google Cloud
+            value: google_cloud
+          - label: Nabu Casa Cloud
+            value: cloud
+    voice:
+      name: Voice
+      selector:
+        text:
+    cache:
+      name: Cache Audio
+      default: true
+      selector:
+        boolean:
+  variables:
+    provider_key: '{{ provider | default("piper", true) }}'
+    providers:
+      cloud:
+        entity_id: tts.home_assistant_cloud
+        default_voice: SaraNeural
+        max_chars: 0
+      google_cloud:
+        entity_id: tts.google_cloud
+        default_voice: en-US-Studio-O
+        max_chars: 250
+      piper:
+        entity_id: tts.piper
+        default_voice: fortune-en-multi
+        max_chars: 0
+    cfg: '{{ providers.get(provider_key, providers.piper) }}'
+    selected_voice: '{{ voice | default(cfg.default_voice, true) }}'
+    clean_message: "{% set txt = (message | default('', true)) | striptags | regex_replace('\\s+',
+      ' ') | trim %} {% if cfg.max_chars > 0 and (txt | length) > cfg.max_chars %}\n
+      \ {{ txt[:cfg.max_chars].rsplit(' ', 1)[0] }}\n{% else %}\n  {{ txt }}\n{% endif
+      %}"
+    tts_options: "{% if provider_key == 'google_cloud' %}\n  {% set parts = selected_voice.split('-')
+      %}\n  {% set code = parts[3] if parts | length > 3 else '' %}\n  {% set gender
+      = 'male' if code in ['M', 'A', 'D', 'I', 'J'] else 'female' %}\n  {{ {'voice':
+      selected_voice, 'gender': gender} }}\n{% else %}\n  {{ {'voice': selected_voice}
+      }}\n{% endif %}"
+  sequence:
+  - condition: template
+    value_template: '{{ clean_message | length > 0 }}'
+  - action: tts.speak
+    target:
+      entity_id: '{{ cfg.entity_id }}'
+    data:
+      cache: '{{ cache | default(true) }}'
+      media_player_entity_id: '{{ media_player }}'
+      message: '{{ clean_message }}'
+      options: '{{ tts_options }}'
+notify_speech:
+  alias: '[Notify] Speech'
+  description: 'Notify users via Text-to-speech.
+
+    Sends a Text-to-Speech message to a media player. Checks the current time as to
+    not disturb sleeping kids (or adults) then calls script.media_play to send the
+    message.'
+  icon: mdi:microphone-message
+  mode: parallel
+  fields:
+    media_player:
+      name: Media Player
+      example: media_player.living_room_speaker
+      required: true
+      selector:
+        entity:
+          multiple: true
+          domain: media_player
+    message:
+      name: Message
+      example: Message text
+      required: true
+      selector:
+        text:
+          multiline: true
+    voice:
+      name: Voice Service
+      description: The voice service to use.
+      selector:
+        select:
+          options:
+          - label: Piper
+            value: piper
+          - label: Google Cloud
+            value: google_cloud
+          - label: Nabu Casa Cloud
+            value: cloud
+    voice_id:
+      name: Voice ID
+      description: Optional specific voice override for the selected provider.
+      selector:
+        text:
+    volume:
+      name: Volume
+      description: The announcement volume.
+      example: '50'
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: '%'
+  sequence:
+  - alias: Set local variables for reuse in this script.
+    variables:
+      quiet_volume: 60
+      quiet_hours: '{{ is_state("schedule.quiet_hours", "on") }}'
+      requested_volume: '{{ (volume if volume is defined and volume is number else
+        100) | int }}'
+      volume_map:
+        media_player.joshua_office_echo: '{{ 40 if quiet_hours else requested_volume
+          }}'
+      available:
+        media_player.amy_office_echo: "{{ not is_state(\"binary_sensor.nasya_mic_active\",
+          \"on\")\n   and not is_state(\"binary_sensor.nasya_webcam_active\", \"on\")
+          }}"
+        media_player.joshua_office_echo: "{{ not is_state(\"binary_sensor.erebus_microphone_used\",
+          \"on\")\n   and not is_state(\"binary_sensor.cartago_microphone_used\",
+          \"on\")\n   and not is_state(\"binary_sensor.workstation_microphone_used\",
+          \"on\") }}"
+      media_player_list: '{% set mp = media_player | default([]) %} {% set raw = mp.split('','')
+        if (mp is string and '','' in mp) else ([mp] if mp is string else mp) %} {{
+        raw | map(''string'') | map(''trim'') | reject(''eq'', '''') | unique | list
+        }}'
+      provider: '{{ voice | default("piper", true) }}'
+  - alias: Only send the message if notifications are enabled.
+    condition: state
+    entity_id: input_boolean.audio_notifications
+    state: 'on'
+  - repeat:
+      for_each: '{{ media_player_list }}'
+      sequence:
+      - alias: Check the entity is available.
+        condition: template
+        value_template: '{{ available.get(repeat.item, true) }}'
+      - alias: Use script.turn_on to play on all devices simultaneously
+        action: script.turn_on
+        target:
+          entity_id: script.media_play
+        data:
+          variables:
+            media_player: '{{ repeat.item }}'
+            message: '{{ message }}'
+            volume: '{{ volume_map.get(repeat.item, quiet_volume if quiet_hours else
+              requested_volume) | int }}'
+            provider: '{{ provider }}'
+            voice: '{{ voice_id | default("", true) }}'
+media_play:
+  alias: Media Play
+  description: 'Plays TTS or media at the specified volume then restores the volume
+    to the previous level.
+
+    Uses assist_satellite.announce for satellite devices (such as LibreEcho), script.say
+    for TTS on other devices, and optional Google Cast chime masking.'
+  icon: mdi:cast-audio
+  mode: parallel
+  fields:
+    media_player:
+      name: Media Player
+      description: Which Media Player to play on.
+      example: media_player.living_room_speaker
+      required: true
+      selector:
+        entity:
+          domain: media_player
+    message:
+      name: Message
+      description: Message text for TTS.
+      selector:
+        text:
+          multiline: true
+    media_location:
+      name: Media Content
+      description: Media source ID or URL to play.
+      example: media-source://media_source/local/sounds/file.wav
+      selector:
+        text:
+    media_type:
+      name: Content Type
+      selector:
+        select:
+          options:
+          - channel
+          - episode
+          - image
+          - music
+          - playlist
+          - tvshow
+          - video
+    volume:
+      name: Volume
+      description: Announcement volume (0-100). Omit to keep current volume.
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: '%'
+    provider:
+      name: TTS Provider
+      description: Provider is ignored for assist satellite devices
+      default: piper
+      selector:
+        select:
+          options:
+          - label: Piper
+            value: piper
+          - label: Google Cloud
+            value: google_cloud
+          - label: Nabu Casa Cloud
+            value: cloud
+    voice:
+      name: Voice
+      description: Optional voice override passed to script.say.
+      selector:
+        text:
+    preannounce:
+      name: Preannounce Chime
+      description: Play the satellite preannounce chime for assist_satellite.announce.
+      default: false
+      selector:
+        boolean:
+    google_quirks:
+      name: Google Chime Workaround
+      description: Mute and play silence to mask Google Cast chimes.
+      default: true
+      selector:
+        boolean:
+  sequence:
+  - variables:
+      dev_id: '{{ device_id(media_player) }}'
+      model_name: '{{ device_attr(media_player, "model") | default("", true) }}'
+      satellite_entity: '{% set ents = device_entities(dev_id) if dev_id else [] %}
+        {{ ents | select("match", "^assist_satellite\\.") | first | default("", true)
+        }}'
+      is_satellite: '{{ (model_name == "satellite") or (satellite_entity | length
+        > 0) }}'
+      is_google: '{{ (not is_satellite) and (google_quirks | default(false, true)
+        | bool) and ("Google" in model_name) }}'
+      target_volume: '{{ (volume | float / 100) | round(2) if (volume is defined and
+        volume is not none and volume is number) else none }}'
+      current_volume: '{{ (state_attr(media_player, "volume_level") | default(0.2,
+        true)) | round(2) }}'
+      resolved_provider: '{{ provider | default("piper", true) }}'
+      resolved_voice: '{{ voice | default("", true) }}'
+      clean_message: '{{ (message | default("", true)) | striptags | trim }}'
+      has_media: '{{ media_location is defined and media_location is string and (media_location
+        | trim | length > 0) }}'
+      has_message: '{{ clean_message | length > 0 }}'
+      raw_media_type: '{{ media_type | default("music", true) }}'
+      announce_mime_type: "{% if \"/\" in raw_media_type %}\n  {{ raw_media_type }}\n{%
+        elif raw_media_type == \"music\" %}\n  audio/mpeg\n{% else %}\n  audio/mpeg\n{%
+        endif %}"
+  - alias: Mute and mask Google Cast chime
+    if:
+    - condition: template
+      value_template: '{{ is_google }}'
+    then:
+    - action: media_player.volume_mute
+      target:
+        entity_id: '{{ media_player }}'
+      data:
+        is_volume_muted: true
+    - alias: Play a 1 second silent track to mask chime
+      action: media_player.play_media
+      target:
+        entity_id: '{{ media_player }}'
+      data:
+        media:
+          media_content_id: media-source://media_source/local/sounds/1-second-of-silence.mp3
+          media_content_type: music
+          metadata: {}
+    - delay:
+        milliseconds: 200
+  - alias: Set announcement volume
+    if:
+    - condition: template
+      value_template: '{{ target_volume is not none }}'
+    then:
+    - action: media_player.volume_set
+      target:
+        entity_id: '{{ media_player }}'
+      data:
+        volume_level: '{{ target_volume }}'
+    - delay:
+        milliseconds: 200
+  - alias: Unmute after Google Cast volume change
+    if:
+    - condition: template
+      value_template: '{{ is_google }}'
+    then:
+    - action: media_player.volume_mute
+      target:
+        entity_id: '{{ media_player }}'
+      data:
+        is_volume_muted: false
+  - alias: Play media or TTS message
+    choose:
+    - alias: Play media using assist_satellite.announce
+      conditions:
+      - condition: template
+        value_template: '{{ has_media and is_satellite and (satellite_entity | length
+          > 0) }}'
+      sequence:
+      - action: assist_satellite.announce
+        target:
+          entity_id: '{{ satellite_entity }}'
+        data:
+          preannounce: false
+          media_id:
+            media_content_id: '{{ media_location }}'
+            media_content_type: '{{ announce_mime_type }}'
+    - alias: Play media using media_player.play_media
+      conditions:
+      - condition: template
+        value_template: '{{ has_media }}'
+      sequence:
+      - action: media_player.play_media
+        target:
+          entity_id: '{{ media_player }}'
+        data:
+          enqueue: play
+          media:
+            media_content_id: '{{ media_location }}'
+            media_content_type: '{{ raw_media_type }}'
+            metadata: {}
+    - alias: Play TTS using assist_satellite.announce
+      conditions:
+      - condition: template
+        value_template: '{{ has_message and is_satellite and (satellite_entity | length
+          > 0) }}'
+      sequence:
+      - action: assist_satellite.announce
+        target:
+          entity_id: '{{ satellite_entity }}'
+        data:
+          preannounce: '{{ preannounce | default(false, true) | bool }}'
+          message: '{{ clean_message }}'
+    - alias: Play TTS using script.say
+      conditions:
+      - condition: template
+        value_template: '{{ has_message }}'
+      sequence:
+      - action: script.say
+        data:
+          media_player: '{{ media_player }}'
+          message: '{{ message }}'
+          provider: '{{ resolved_provider }}'
+          voice: '{{ resolved_voice }}'
+  - alias: Restore volume if changed
+    if:
+    - condition: template
+      value_template: '{{ target_volume is not none }}'
+    then:
+    - alias: Store the current media length
+      variables:
+        media_duration: '{{ (state_attr(media_player, "media_duration") | default(8,
+          true)) | round(0, "ceil") }}'
+    - alias: Delay for the media file length
+      delay:
+        seconds: '{{ media_duration }}'
+    - alias: Mute and mask Google Cast chime
+      if:
+      - condition: template
+        value_template: '{{ is_google }}'
+      then:
+      - action: media_player.volume_mute
+        target:
+          entity_id: '{{ media_player }}'
+        data:
+          is_volume_muted: true
+      - alias: Play a 1 second silent track to mask chime
+        action: media_player.play_media
+        target:
+          entity_id: '{{ media_player }}'
+        data:
+          media:
+            media_content_id: media-source://media_source/local/sounds/1-second-of-silence.mp3
+            media_content_type: music
+            metadata: {}
+      - delay:
+          milliseconds: 200
+    - alias: Restore volume
+      action: media_player.volume_set
+      target:
+        entity_id: '{{ media_player }}'
+      data:
+        volume_level: '{{ current_volume }}'
+    - alias: Unmute after setting the volume
+      if:
+      - condition: template
+        value_template: '{{ is_google }}'
+      then:
+      - action: media_player.volume_mute
+        target:
+          entity_id: '{{ media_player }}'
+        data:
+          is_volume_muted: false
+  - alias: Store Last Message
+    action: script.store_mqtt_sensor
+    data:
+      name: last_message
+      state: '{{ clean_message if has_message else (media_location | default("", true))
+        }}'
+  - alias: Store Last Speaker
+    action: script.store_mqtt_sensor
+    data:
+      name: last_speaker
+      state: '{{ media_player }}'

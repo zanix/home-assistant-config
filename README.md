@@ -15,11 +15,11 @@ version of [Home Assistant][home-assistant] running on an Intel NUC5i5MYHE.
 
 | Description    | Value |
 | -------------- | -- |
-| All Entities   | 6210 |
-| Sensors        | 2069 |
+| All Entities   | 6253 |
+| Sensors        | 2071 |
 | Binary Sensors | 562 |
-| Lights         | 94 |
-| Switches       | 886 |
+| Lights         | 96 |
+| Switches       | 888 |
 
 ## Add-ons
 
